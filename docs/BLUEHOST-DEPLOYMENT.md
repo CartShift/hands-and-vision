@@ -10,28 +10,29 @@ file that is not present in that partial local folder. WordPress then reports
 
 ## Build The Package
 
-From the theme root:
+Commit the runtime changes you intend to release. From the theme root, run
 
 ```powershell
 npm run package:theme
 ```
 
-The script creates:
+The script prints the source commit ID and writes the verified archive to
 
 ```text
 deploy/hands-and-vision-theme-folder.zip
 ```
 
-It verifies that the package contains the required WordPress theme files:
+The source is the current Git commit (`HEAD`). The archive includes root PHP
+files, `style.css`, `theme.json`, `screenshot.jpg`, and committed files under
+`admin/`, `assets/`, `inc/`, `languages/`, `template-parts/`, and `woocommerce/`.
+When adding a new top-level runtime directory or root asset, update the selection
+in `scripts/build-theme-package.ps1` as part of that change.
 
-- `hands-and-vision/style.css`
-- `hands-and-vision/functions.php`
-- `hands-and-vision/index.php`
-- `hands-and-vision/assets/`
-- `hands-and-vision/inc/`
-- `hands-and-vision/template-parts/`
-
-If one of these is missing, the script stops and does not produce a package.
+Before replacing the release ZIP, the script checks the archived theme header,
+required files and directories, and the complete file inventory against that
+commit. To validate in isolation, pass a fresh output directory with
+`npm run package:theme -- -OutputDir <directory>`. Use the folder ZIP from the
+intended commit for the Bluehost upload.
 
 ## Upload To Bluehost
 

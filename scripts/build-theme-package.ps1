@@ -1,142 +1,79 @@
-param(
-    [string] $OutputDir = "deploy"
-)
+param([string] $OutputDir = "deploy")
 
 $ErrorActionPreference = "Stop"
 Set-StrictMode -Version Latest
 
-$ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$ThemeRoot = Resolve-Path (Join-Path $ScriptDir "..")
+$ThemeRoot = Split-Path -Parent $PSScriptRoot
 $ThemeName = "hands-and-vision"
-$ResolvedOutputDir = Join-Path $ThemeRoot $OutputDir
-$StagingRoot = Join-Path $ResolvedOutputDir ".theme-package"
-$PackageRoot = Join-Path $StagingRoot $ThemeName
-$ZipPath = Join-Path $ResolvedOutputDir "$ThemeName-theme-folder.zip"
+$Directories = @("admin", "assets", "inc", "languages", "template-parts", "woocommerce")
+$RootAssets = @("style.css", "theme.json", "screenshot.jpg")
+$RequiredFiles = $RootAssets + @("index.php", "functions.php", "single-service.php")
 
-$RequiredFiles = @(
-    "style.css",
-    "functions.php",
-    "index.php",
-    "single-service.php",
-    "theme.json"
-)
+$Commit = git -C $ThemeRoot rev-parse --verify HEAD
+if ($LASTEXITCODE -ne 0) { throw "Cannot resolve the release commit." }
 
-$RequiredDirectories = @(
-    "assets",
-    "inc",
-    "template-parts",
-    "languages",
-    "woocommerce"
-)
-
-$ExcludedNames = @(
-    ".git",
-    ".github",
-    ".agent",
-    ".vscode",
-    "node_modules",
-    "vendor",
-    "logs",
-    "deploy",
-    "backups",
-    "docker",
-    "docs"
-)
-
-function Assert-InsideThemeRoot {
-    param([string] $Path)
-
-    $ResolvedPath = [System.IO.Path]::GetFullPath($Path)
-    $ResolvedRoot = [System.IO.Path]::GetFullPath($ThemeRoot)
-
-    if (-not $ResolvedPath.StartsWith($ResolvedRoot, [System.StringComparison]::OrdinalIgnoreCase)) {
-        throw "Refusing to remove a path outside the theme root: $ResolvedPath"
-    }
+# Read the commit inventory as UTF-8, keeping spaces and non-ASCII paths intact.
+$PreviousEncoding = [Console]::OutputEncoding
+try {
+    [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+    $Tree = git -C $ThemeRoot ls-tree -rz --name-only $Commit
+    if ($LASTEXITCODE -ne 0) { throw "Cannot read the release tree." }
+} finally {
+    [Console]::OutputEncoding = $PreviousEncoding
 }
+$Paths = $Tree -split [char]0
+$RootFiles = @($Paths | Where-Object { $_ -cmatch '^[^/]+\.php$' }) + $RootAssets
+$Selection = $RootFiles + $Directories
+$Expected = @($Paths | Where-Object {
+    $Top = $_.Split('/')[0]
+    $_ -cin $RootFiles -or ($_.Contains('/') -and $Top -cin $Directories)
+})
 
 foreach ($File in $RequiredFiles) {
-    $Path = Join-Path $ThemeRoot $File
-    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
-        throw "Missing required theme file: $File"
-    }
+    if ($File -cnotin $Expected) { throw "Missing required release file $File." }
+}
+foreach ($Directory in $Directories) {
+    if (-not ($Expected -clike "$Directory/*")) { throw "Empty release directory $Directory." }
 }
 
-foreach ($Directory in $RequiredDirectories) {
-    $Path = Join-Path $ThemeRoot $Directory
-    if (-not (Test-Path -LiteralPath $Path -PathType Container)) {
-        throw "Missing required theme directory: $Directory"
-    }
+if (-not [IO.Path]::IsPathRooted($OutputDir)) {
+    $OutputDir = Join-Path $ThemeRoot $OutputDir
 }
+$Destination = [IO.Directory]::CreateDirectory($OutputDir).FullName
+$ZipPath = Join-Path $Destination "$ThemeName-theme-folder.zip"
+$TemporaryZip = Join-Path $Destination ("theme-" + [guid]::NewGuid() + ".tmp")
 
-$StyleHeader = Get-Content -LiteralPath (Join-Path $ThemeRoot "style.css") -Raw
-if ($StyleHeader -notmatch "Theme Name:\s*Hand and Vision") {
-    throw "style.css exists, but its WordPress theme header is missing or invalid."
-}
-
-New-Item -ItemType Directory -Force -Path $ResolvedOutputDir | Out-Null
-
-if (Test-Path -LiteralPath $StagingRoot) {
-    Assert-InsideThemeRoot -Path $StagingRoot
-    Remove-Item -LiteralPath $StagingRoot -Recurse -Force
-}
-
-New-Item -ItemType Directory -Force -Path $PackageRoot | Out-Null
-
-Get-ChildItem -LiteralPath $ThemeRoot -Force | ForEach-Object {
-    if ($ExcludedNames -contains $_.Name) {
-        return
-    }
-
-    Copy-Item -LiteralPath $_.FullName -Destination $PackageRoot -Recurse -Force
-}
-
-if (Test-Path -LiteralPath $ZipPath) {
-    Assert-InsideThemeRoot -Path $ZipPath
-    Remove-Item -LiteralPath $ZipPath -Force
-}
-
-Compress-Archive -LiteralPath $PackageRoot -DestinationPath $ZipPath -Force
-
-Add-Type -AssemblyName System.IO.Compression.FileSystem
-$Zip = [System.IO.Compression.ZipFile]::OpenRead($ZipPath)
 try {
-    $ZipEntries = $Zip.Entries | ForEach-Object { $_.FullName }
-} finally {
-    $Zip.Dispose()
-}
+    git -C $ThemeRoot archive --format=zip "--prefix=$ThemeName/" "--output=$TemporaryZip" $Commit -- @Selection
+    if ($LASTEXITCODE -ne 0) { throw "Git archive failed for $Commit." }
 
-$RequiredZipFiles = @(
-    "$ThemeName/style.css",
-    "$ThemeName/functions.php",
-    "$ThemeName/index.php",
-    "$ThemeName/single-service.php"
-)
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $Zip = [IO.Compression.ZipFile]::OpenRead($TemporaryZip)
+    try {
+        $Actual = @($Zip.Entries | Where-Object Name | ForEach-Object FullName)
+        $ExpectedEntries = @($Expected | ForEach-Object { "$ThemeName/$_" })
+        $Difference = Compare-Object $ExpectedEntries $Actual -CaseSensitive
+        if ($Difference) { throw "ZIP inventory differs from commit $Commit at $($Difference[0].InputObject)." }
 
-foreach ($Entry in $RequiredZipFiles) {
-    if ($ZipEntries -notcontains $Entry) {
-        throw "Package verification failed. Missing in zip: $Entry"
-    }
-}
-
-$RequiredZipDirectories = @(
-    "$ThemeName/assets/",
-    "$ThemeName/inc/",
-    "$ThemeName/template-parts/"
-)
-
-foreach ($Directory in $RequiredZipDirectories) {
-    $HasDirectoryContent = $false
-    foreach ($Entry in $ZipEntries) {
-        if ($Entry.StartsWith($Directory, [System.StringComparison]::OrdinalIgnoreCase)) {
-            $HasDirectoryContent = $true
-            break
+        $Reader = [IO.StreamReader]::new($Zip.GetEntry("$ThemeName/style.css").Open())
+        try {
+            if ($Reader.ReadToEnd() -notmatch '(?m)^Theme Name:\s*Hand and Vision[ \t]*\r?$') {
+                throw "Invalid theme header in the archived style.css."
+            }
+        } finally {
+            $Reader.Dispose()
         }
+    } finally {
+        $Zip.Dispose()
     }
 
-    if (-not $HasDirectoryContent) {
-        throw "Package verification failed. Missing directory content in zip: $Directory"
+    if ([IO.File]::Exists($ZipPath)) {
+        [IO.File]::Replace($TemporaryZip, $ZipPath, [System.Management.Automation.Language.NullString]::Value)
+    } else {
+        [IO.File]::Move($TemporaryZip, $ZipPath)
     }
+} finally {
+    if ([IO.File]::Exists($TemporaryZip)) { [IO.File]::Delete($TemporaryZip) }
 }
-
-Write-Host "Theme package created successfully:"
+Write-Host "Verified $($Expected.Count) files from commit $Commit"
 Write-Host $ZipPath
