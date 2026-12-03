@@ -48,13 +48,30 @@ function handandvision_register_acf_artist_fields() {
                 'instructions' => 'קישור לוידאו (MP4) שיוצג במקום תמונת הדיוקן בעמוד האמן. השאירו ריק אם אין.',
             ),
             array(
+                'key' => 'field_artist_short_biography',
+                'label' => 'ביוגרפיה קצרה',
+                'name' => 'artist_short_biography',
+                'type' => 'textarea',
+                'rows' => 5,
+                'instructions' => 'הדביקו את הטקסט הקצר המאושר כפי שנמסר, כולל מעברי שורה.',
+            ),
+            array(
+                'key' => 'field_artist_full_autobiography',
+                'label' => 'אוטוביוגרפיה מלאה',
+                'name' => 'artist_full_autobiography',
+                'type' => 'wysiwyg',
+                'toolbar' => 'basic',
+                'media_upload' => 0,
+                'instructions' => 'הדביקו את הטקסט המלא מהמסמך המקורי של האמן. השאירו ריק אם הטקסט עדיין לא התקבל.',
+            ),
+            array(
                 'key' => 'field_artist_biography',
                 'label' => 'ביוגרפיה',
                 'name' => 'artist_biography',
                 'type' => 'wysiwyg',
                 'toolbar' => 'basic',
                 'media_upload' => 0,
-                'instructions' => 'ביוגרפיה ורקע על האמן.',
+                'instructions' => 'הביוגרפיה הקיימת משמשת כגיבוי כשאין ביוגרפיה קצרה, וגם למטא־נתונים של העמוד.',
             ),
 
             // Social Links Tab - לשונית קישורים חברתיים

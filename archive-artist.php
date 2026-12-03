@@ -38,8 +38,8 @@ $is_hebrew = handandvision_is_hebrew();
 
     <section class="hv-section hv-section--cream hv-artists-grid-section">
         <div class="hv-container">
-            <div class="hv-artist-grid-premium hv-stagger-parent">
-                <?php foreach ( $artists as $index => $artist ) :
+            <div class="hv-artist-grid-premium">
+                <?php foreach ( $artists as $artist ) :
                     $image_id = handandvision_get_artist_portrait_id( $artist->ID );
                     if ( ! $image_id ) {
                         $gallery = get_field( 'artist_gallery', $artist->ID );
@@ -57,20 +57,18 @@ $is_hebrew = handandvision_is_hebrew();
                     foreach ( array_slice( $words, 0, 2 ) as $word ) {
                         $initials .= mb_substr( $word, 0, 1 );
                     }
-                    $delay = ( $index % 3 ) * 0.1;
                 ?>
-                    <article class="hv-artist-card-premium hv-reveal" style="transition-delay: <?php echo esc_attr( $delay ); ?>s;">
+                    <article class="hv-artist-card-premium">
                         <a href="<?php echo esc_url( get_permalink( $artist->ID ) ); ?>" class="hv-artist-card-premium__link" data-artist-id="<?php echo esc_attr( $artist->ID ); ?>">
                             <div class="hv-artist-card-premium__media-wrapper">
                                 <div class="hv-artist-card-premium__media">
+                                    <div class="hv-artist-card-premium__placeholder" aria-hidden="true"><span><?php echo esc_html( mb_strtoupper( $initials ) ); ?></span></div>
                                     <?php if ( $image_id ) : ?>
                                         <?php echo wp_get_attachment_image( $image_id, 'medium_large', false, array(
                                             'class'   => 'hv-artist-card-premium__img',
-                                            'alt'     => esc_attr( $artist->post_title ),
+                                            'alt'     => '',
                                             'loading' => 'lazy',
                                         ) ); ?>
-                                    <?php else : ?>
-                                        <div class="hv-artist-card-premium__placeholder" aria-hidden="true"><span><?php echo esc_html( mb_strtoupper( $initials ) ); ?></span></div>
                                     <?php endif; ?>
                                 </div>
                             </div>

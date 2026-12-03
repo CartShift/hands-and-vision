@@ -71,6 +71,15 @@
 	 */
 
 	const initImageLoading = () => {
+		document.querySelectorAll(".hv-artists-archive-premium .hv-artist-card-premium__img").forEach(img => {
+			const showImage = () => img.classList.add("loaded");
+			if (img.naturalWidth) {
+				showImage();
+			} else {
+				img.addEventListener("load", showImage, { once: true });
+			}
+		});
+
 		const images = document.querySelectorAll(".hv-gallery-mosaic__item img, .hv-artist-card__portrait img, .hv-service-card__media img");
 
 		images.forEach(img => {
@@ -321,6 +330,33 @@
 
 	// Swiper initialization removed - handled by hv-swiper-init.js to prevent conflicts
 
+	const initArtistNameFit = () => {
+		const name = document.getElementById("hv-artist-cinema-name");
+		if (!name) return;
+
+		const text = document.createRange();
+		text.selectNodeContents(name);
+
+		const fitName = () => {
+			name.style.removeProperty("font-size");
+			const availableWidth = name.clientWidth;
+			name.style.whiteSpace = "nowrap";
+			const textWidth = text.getBoundingClientRect().width;
+			name.style.removeProperty("white-space");
+
+			if (textWidth <= availableWidth || !availableWidth) return;
+
+			const fontSize = parseFloat(getComputedStyle(name).fontSize);
+			const minimumSize = parseFloat(getComputedStyle(document.documentElement).fontSize);
+			const fittedSize = fontSize * (availableWidth - 1) / textWidth;
+			name.style.fontSize = `${Math.max(minimumSize, fittedSize)}px`;
+		};
+
+		fitName();
+		window.addEventListener("resize", fitName);
+		document.fonts?.ready.then(fitName);
+	};
+
 	/**
 	 * ========================================
 	 * INITIALIZATION
@@ -343,6 +379,7 @@
 	};
 
 	const onDOMReady = () => {
+		initArtistNameFit();
 		revealElements();
 		initImageLoading();
 		initFormEnhancements();

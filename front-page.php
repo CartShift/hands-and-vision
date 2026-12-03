@@ -129,7 +129,7 @@ $is_hebrew = handandvision_is_hebrew();
     ?>
     <section class="hv-section hv-section--cream hv-home-services" aria-labelledby="services-heading">
         <div class="hv-container">
-            <header class="hv-section-header hv-section-header--services hv-text-center hv-animate hv-home-section-header">
+            <header class="hv-section-header hv-text-center hv-animate hv-home-section-header">
                 <span class="hv-home-section-header__eyebrow">
                     <span class="hv-home-section-header__label"><?php echo esc_html( $is_hebrew ? 'התמחויות' : 'Practice' ); ?></span>
                 </span>

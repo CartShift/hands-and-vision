@@ -37,6 +37,24 @@ function handandvision_pll_post_types( array $post_types, bool $is_settings ): a
 add_filter( 'pll_get_post_types', 'handandvision_pll_post_types', 10, 2 );
 
 /**
+ * Keep approved artist biographies independent when copying or syncing translations.
+ *
+ * @param string[] $metas Post meta keys Polylang is about to copy.
+ * @return string[]
+ */
+function handandvision_pll_artist_biography_metas( array $metas ): array {
+    $localized_fields = array(
+        'artist_short_biography',
+        '_artist_short_biography',
+        'artist_full_autobiography',
+        '_artist_full_autobiography',
+    );
+
+    return array_values( array_diff( $metas, $localized_fields ) );
+}
+add_filter( 'pll_copy_post_metas', 'handandvision_pll_artist_biography_metas', 100 );
+
+/**
  * Register product taxonomies for translation when WooCommerce is active.
  */
 function handandvision_pll_taxonomies( array $taxonomies, bool $is_settings ): array {

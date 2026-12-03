@@ -98,11 +98,21 @@ function handandvision_is_hebrew() {
  * @return string Modified attributes
  */
 function handandvision_language_attributes( $attr ) {
-    $dir = handandvision_is_hebrew() ? 'rtl' : 'ltr';
-    if ( preg_match( '/\sdir="[^"]*"/', $attr ) ) {
-        return preg_replace( '/\sdir="[^"]*"/', ' dir="' . $dir . '"', $attr );
-    }
-    return $attr . ' dir="' . $dir . '"';
+    $language = handandvision_get_current_language();
+    $dir = 'he' === $language ? 'rtl' : 'ltr';
+    $attr = preg_replace( '/(?:^|\s)dir="[^"]*"/i', '', $attr );
+    $attr = preg_replace_callback(
+        '/(^|\s)((?:xml:)?lang)="([^"]*)"/i',
+        static function ( $match ) use ( $language ) {
+            $primary_language = explode( '-', strtolower( $match[3] ) )[0];
+            return $primary_language === $language
+                ? $match[0]
+                : $match[1] . $match[2] . '="' . esc_attr( $language ) . '"';
+        },
+        $attr
+    );
+
+    return trim( $attr . ' dir="' . $dir . '"' );
 }
 add_filter( 'language_attributes', 'handandvision_language_attributes' );
 
