@@ -631,14 +631,33 @@ body.admin-bar .hv-single-product-editorial .hv-product-gallery {
 }
 
 .hv-artists-archive-premium .hv-artist-grid-premium {
+	grid-template-columns: repeat(4, minmax(0, 1fr));
 	gap: clamp(22px, 3vw, 48px) clamp(16px, 2.4vw, 40px);
 	padding-top: 8px;
 	padding-bottom: 16px;
 }
 
-@media (min-width: 901px) {
+@media (max-width: 900px) {
 	.hv-artists-archive-premium .hv-artist-grid-premium {
-		grid-template-columns: repeat(4, minmax(0, 1fr));
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 600px) {
+	.hv-artists-grid-section > .hv-container {
+		padding-inline: 16px !important;
+	}
+
+	.hv-artists-archive-premium .hv-artist-grid-premium {
+		column-gap: clamp(10px, 3vw, 16px);
+	}
+
+	.hv-artists-archive-premium .hv-artist-card-premium__name {
+		font-size: clamp(0.8rem, 3.3vw, 0.98rem) !important;
+	}
+
+	.hv-artists-archive-premium .hv-artist-card-premium__info {
+		padding-inline: 0;
 	}
 }
 
@@ -690,6 +709,8 @@ body.admin-bar .hv-single-product-editorial .hv-product-gallery {
 	font-size: clamp(0.95rem, 1.6vw, 1.2rem) !important;
 	font-weight: 400 !important;
 	margin: 0 !important;
+	line-height: 1.4;
+	overflow-wrap: anywhere;
 }
 
 .hv-artist-cta-minimal {
@@ -1164,46 +1185,44 @@ body.hv-hero-layout-page #primary > .hv-hero:first-child {
 	box-shadow: none !important;
 }
 
+.hv-home-artists__carousel {
+	max-inline-size: 1320px;
+	margin-inline: auto;
+	padding-inline: clamp(16px, 4vw, 48px);
+}
+
 .hv-homepage .hv-artists-showcase.swiper {
-	display: block !important;
-	overflow-x: auto !important;
-	overflow-y: visible !important;
-	overscroll-behavior-inline: contain;
-	padding-inline: clamp(20px, 6vw, 48px) !important;
-	scrollbar-width: none;
-	touch-action: pan-x pan-y;
-	-webkit-overflow-scrolling: touch;
-	cursor: grab;
+	display: block;
+	overflow: hidden;
+	width: 100%;
+	margin-inline: 0;
+	padding-inline: 0;
+	padding-block: 8px;
+	touch-action: pan-y;
 }
 
-.hv-homepage .hv-artists-showcase.swiper::-webkit-scrollbar {
-	display: none;
+.hv-homepage .hv-artists-showcase:not(.swiper-initialized) {
+	overflow-x: auto;
+	touch-action: auto;
+	scroll-snap-type: inline mandatory;
 }
 
-[dir="rtl"] .hv-homepage .hv-artists-showcase.swiper {
-	direction: ltr;
-}
-
-[dir="rtl"] .hv-homepage .hv-artists-showcase .hv-artist-card__info {
-	direction: rtl;
-}
-
-.hv-homepage .hv-artists-showcase .swiper-wrapper {
-	display: flex !important;
-	flex-wrap: nowrap !important;
-	justify-content: flex-start !important;
-	gap: clamp(16px, 5vw, 24px) !important;
-	width: max-content !important;
-	min-width: 0;
-	will-change: transform;
-	user-select: none;
+.hv-homepage .hv-artists-showcase:not(.swiper-initialized) .swiper-wrapper {
+	display: flex;
+	gap: 16px;
 }
 
 .hv-homepage .hv-artists-showcase .swiper-slide {
-	flex: 0 0 clamp(92px, 25vw, 132px) !important;
-	width: clamp(92px, 25vw, 132px) !important;
-	margin-inline: 0 !important;
-	scroll-snap-align: center;
+	flex: 0 0 auto !important;
+	width: clamp(120px, 39vw, 156px) !important;
+	min-width: 0;
+	scroll-snap-align: start;
+}
+
+@media (min-width: 768px) {
+	.hv-homepage .hv-artists-showcase .swiper-slide {
+		width: clamp(130px, 13vw, 170px) !important;
+	}
 }
 
 .hv-homepage .hv-artists-showcase .hv-artist-card__portrait {
@@ -1225,12 +1244,46 @@ body.hv-hero-layout-page #primary > .hv-hero:first-child {
 	user-select: none;
 }
 
-.hv-homepage .hv-artists-showcase.swiper-horizontal {
-	touch-action: pan-x pan-y;
+.hv-homepage .hv-artist-card__placeholder {
+	display: grid;
+	place-items: center;
+	background: var(--hv-warm-cream);
+	color: var(--hv-petrol);
+	font-size: clamp(1.5rem, 5vw, 2.25rem);
 }
 
-.hv-homepage .hv-artists-showcase.is-dragging {
-	cursor: grabbing;
+.hv-home-artists__controls {
+	display: flex;
+	justify-content: center;
+	gap: 12px;
+	margin-block-start: 12px;
+}
+
+.hv-home-artists__controls button.hv-home-artists__arrow {
+	display: grid;
+	place-items: center;
+	inline-size: 44px;
+	block-size: 44px;
+	padding: 0;
+	border: 1px solid var(--hv-rule, rgba(37, 75, 97, 0.25));
+	border-radius: 50%;
+	background: var(--hv-warm-cream);
+	color: var(--hv-petrol);
+	font-size: 1.25rem;
+}
+
+.hv-home-artists__controls button.hv-home-artists__arrow:disabled {
+	opacity: 0.35;
+}
+
+.hv-home-artists__controls button.hv-home-artists__arrow:focus-visible {
+	outline: 2px solid var(--hv-petrol);
+	outline-offset: 2px;
+}
+
+.hv-artists-showcase:not(.swiper-initialized) + .hv-home-artists__controls,
+.hv-home-artists__controls:has(.swiper-button-lock) {
+	display: none;
 }
 
 .hv-artist-card__quote {
@@ -2045,12 +2098,154 @@ html[dir="rtl"] .hv-gallery-carousel__btn svg {
 	line-height: 1.5;
 }
 
-/* Shop ----------------------------------------------------- */
-.hv-artist-shop-editorial {
-	padding: clamp(72px, 10vw, 112px) 0 clamp(80px, 12vw, 128px);
-	background: linear-gradient(180deg, var(--hv-warm-cream) 0%, var(--hv-cream) 100%);
-	border-top: 1px solid var(--hv-artist-rule-soft);
+/* Artist services ----------------------------------------- */
+.hv-artist-services {
+	padding-block: clamp(44px, 7vw, 88px);
+	background: var(--hv-warm-cream);
+	scroll-margin-block-start: 80px;
 }
+
+.hv-artist-services__inner {
+	max-inline-size: 1120px;
+	margin-inline: auto;
+	padding-inline: clamp(14px, 4vw, 40px);
+}
+
+.hv-artist-services__header {
+	margin-block-end: clamp(20px, 3vw, 34px);
+	text-align: center;
+}
+
+.hv-artist-services__header h2 {
+	margin: 0;
+	color: var(--hv-petrol);
+	font-size: clamp(1.6rem, 2.8vw, 2.4rem);
+	font-weight: 400;
+}
+
+.hv-artist-services__rail {
+	position: relative;
+	max-inline-size: 1056px;
+	margin-inline: auto;
+}
+
+.hv-artist-services__carousel:not(.swiper-initialized) {
+	overflow-x: auto;
+	scroll-snap-type: inline mandatory;
+}
+
+.hv-artist-services__carousel .swiper-wrapper {
+	align-items: stretch;
+}
+
+.hv-artist-services__carousel:not(.swiper-initialized) .swiper-wrapper {
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: calc((100% - 7px) / 1.5);
+	gap: 14px;
+}
+
+.hv-artist-services__slide {
+	display: flex;
+	height: auto;
+	scroll-snap-align: start;
+}
+
+.hv-artist-services__card {
+	display: grid;
+	grid-template-rows: auto 1fr;
+	width: 100%;
+	overflow: hidden;
+	border-radius: 6px;
+	border: 1px solid var(--hv-artist-rule-soft);
+	background: var(--hv-warm-cream);
+	color: var(--hv-petrol);
+	text-decoration: none;
+}
+
+.hv-artist-services__image {
+	aspect-ratio: 3 / 2;
+	overflow: hidden;
+	background: linear-gradient(135deg, var(--hv-cream), var(--hv-warm-cream));
+}
+
+.hv-artist-services__image img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	font-size: 0;
+}
+
+.hv-artist-services__image img[hidden] {
+	display: none;
+}
+
+.hv-artist-services__name {
+	align-self: center;
+	margin: 0;
+	padding: 0.85rem;
+	color: inherit;
+	font-family: var(--hv-font-heading);
+	font-size: clamp(0.88rem, 1.65vw, 1.16rem);
+	font-weight: 500;
+	line-height: 1.4;
+	text-align: center;
+	text-wrap: balance;
+}
+
+.hv-artist-services button.hv-artist-services__arrow {
+	position: absolute;
+	z-index: 2;
+	inset-block-start: clamp(24px, 11vw, 90px);
+	display: grid;
+	place-items: center;
+	inline-size: 44px;
+	block-size: 44px;
+	padding: 0;
+	border: 1px solid var(--hv-artist-rule-soft);
+	border-radius: 50%;
+	background: var(--hv-warm-cream);
+	color: var(--hv-petrol);
+	font-size: 1.25rem;
+	line-height: 1;
+}
+
+.hv-artist-services__arrow--prev {
+	inset-inline-start: 6px;
+}
+
+.hv-artist-services__arrow--next {
+	inset-inline-end: 6px;
+}
+
+.hv-artist-services__carousel:not(.swiper-initialized) ~ .hv-artist-services__arrow,
+.hv-artist-services button.hv-artist-services__arrow:disabled,
+.hv-artist-services button.hv-artist-services__arrow.swiper-button-lock {
+	display: none;
+}
+
+.hv-artist-services__card:focus-visible,
+.hv-artist-services__arrow:focus-visible {
+	outline: 2px solid var(--hv-petrol);
+	outline-offset: -3px;
+}
+
+@media (min-width: 768px) {
+	.hv-artist-services__carousel:not(.swiper-initialized) .swiper-wrapper {
+		grid-auto-columns: calc((100% - 30px) / 2.5);
+		gap: 20px;
+	}
+}
+
+@media (min-width: 1024px) {
+	.hv-artist-services__carousel:not(.swiper-initialized) .swiper-wrapper {
+		grid-auto-columns: calc((100% - 48px) / 3);
+		gap: 24px;
+	}
+}
+
+/* Shop ----------------------------------------------------- */
 
 .hv-artist-shop-editorial .hv-product-grid-premium {
 	gap: clamp(20px, 3vw, 40px);

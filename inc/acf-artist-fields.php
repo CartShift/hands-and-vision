@@ -20,6 +20,105 @@ function handandvision_register_acf_artist_fields() {
         return;
     }
 
+    $artist_location = array(
+        array(
+            array(
+                'param' => 'post_type',
+                'operator' => '==',
+                'value' => 'artist',
+            ),
+        ),
+    );
+
+    $english_biography = array();
+    if ( ! function_exists( 'pll_get_post' ) ) {
+        $english_biography = array(
+            array(
+                'key' => 'field_artist_biography_tab',
+                'label' => 'עברית / שפת המקור',
+                'type' => 'tab',
+            ),
+            array(
+                'key' => 'field_artist_biography_en_tab',
+                'label' => 'English',
+                'type' => 'tab',
+            ),
+            array(
+                'key' => 'field_artist_short_biography_en',
+                'label' => 'Short Biography',
+                'name' => 'artist_short_biography_en',
+                'type' => 'textarea',
+                'rows' => 5,
+            ),
+            array(
+                'key' => 'field_artist_full_autobiography_en',
+                'label' => 'Full Autobiography',
+                'name' => 'artist_full_autobiography_en',
+                'type' => 'wysiwyg',
+                'toolbar' => 'basic',
+                'media_upload' => 0,
+            ),
+        );
+    }
+
+    acf_add_local_field_group( array(
+        'key' => 'group_artist_biographies',
+        'title' => 'ביוגרפיות האמן',
+        'fields' => array_merge( array_slice( $english_biography, 0, 1 ), array(
+            array(
+                'key' => 'field_artist_short_biography',
+                'label' => 'ביוגרפיה קצרה',
+                'name' => 'artist_short_biography',
+                'type' => 'textarea',
+                'rows' => 5,
+                'instructions' => 'הטקסט שמופיע מיד מתחת לשם ולתמונת האמן.',
+            ),
+            array(
+                'key' => 'field_artist_full_autobiography',
+                'label' => 'אוטוביוגרפיה מלאה',
+                'name' => 'artist_full_autobiography',
+                'type' => 'wysiwyg',
+                'toolbar' => 'basic',
+                'media_upload' => 0,
+                'instructions' => 'הטקסט שיופיע בלחיצה על Go deeper. אפשר להוסיף כותרות ופסקאות בעורך.',
+            ),
+        ), array_slice( $english_biography, 1 ) ),
+        'location' => $artist_location,
+        'menu_order' => 0,
+        'position' => 'acf_after_title',
+        'style' => 'default',
+        'label_placement' => 'top',
+        'instruction_placement' => 'label',
+    ) );
+
+    acf_add_local_field_group( array(
+        'key' => 'group_artist_services',
+        'title' => 'תחומי השירות של האמן',
+        'fields' => array(
+            array(
+                'key' => 'field_artist_services',
+                'label' => 'שירותים להצגה בעמוד האמן',
+                'name' => 'artist_services',
+                'type' => 'relationship',
+                'post_type' => array( 'service' ),
+                'post_status' => array( 'publish' ),
+                'filters' => array( 'search' ),
+                'return_format' => 'id',
+                'instructions' => 'בחרו את השירותים שהאמן מציע וגררו אותם לפי סדר ההצגה.',
+            ),
+            array(
+                'key' => 'field_artist_service_gallery',
+                'label' => 'הצגת כרטיס גלריית אמנות',
+                'name' => 'artist_service_gallery',
+                'type' => 'true_false',
+                'ui' => 1,
+            ),
+        ),
+        'location' => $artist_location,
+        'menu_order' => 1,
+        'position' => 'acf_after_title',
+    ) );
+
     acf_add_local_field_group( array(
         'key' => 'group_artist_fields',
         'title' => 'פרטי האמן',
@@ -27,7 +126,7 @@ function handandvision_register_acf_artist_fields() {
             // Portrait Tab - לשונית דיוקן
             array(
                 'key' => 'field_artist_portrait_tab',
-                'label' => 'דיוקן וביוגרפיה',
+                'label' => 'דיוקן',
                 'name' => '',
                 'type' => 'tab',
             ),
@@ -48,25 +147,8 @@ function handandvision_register_acf_artist_fields() {
                 'instructions' => 'קישור לוידאו (MP4) שיוצג במקום תמונת הדיוקן בעמוד האמן. השאירו ריק אם אין.',
             ),
             array(
-                'key' => 'field_artist_short_biography',
-                'label' => 'ביוגרפיה קצרה',
-                'name' => 'artist_short_biography',
-                'type' => 'textarea',
-                'rows' => 5,
-                'instructions' => 'הדביקו את הטקסט הקצר המאושר כפי שנמסר, כולל מעברי שורה.',
-            ),
-            array(
-                'key' => 'field_artist_full_autobiography',
-                'label' => 'אוטוביוגרפיה מלאה',
-                'name' => 'artist_full_autobiography',
-                'type' => 'wysiwyg',
-                'toolbar' => 'basic',
-                'media_upload' => 0,
-                'instructions' => 'הדביקו את הטקסט המלא מהמסמך המקורי של האמן. השאירו ריק אם הטקסט עדיין לא התקבל.',
-            ),
-            array(
                 'key' => 'field_artist_biography',
-                'label' => 'ביוגרפיה',
+                'label' => 'ביוגרפיה קודמת',
                 'name' => 'artist_biography',
                 'type' => 'wysiwyg',
                 'toolbar' => 'basic',
@@ -121,15 +203,7 @@ function handandvision_register_acf_artist_fields() {
                 'instructions' => 'תמונות גלריה לא מסחריות של עבודות האמן. גרור כדי לסדר מחדש.',
             ),
         ),
-        'location' => array(
-            array(
-                array(
-                    'param' => 'post_type',
-                    'operator' => '==',
-                    'value' => 'artist',
-                ),
-            ),
-        ),
+        'location' => $artist_location,
         'menu_order' => 0,
         'position' => 'normal',
         'style' => 'default',
@@ -138,6 +212,33 @@ function handandvision_register_acf_artist_fields() {
     ) );
 }
 add_action( 'acf/init', 'handandvision_register_acf_artist_fields' );
+
+/**
+ * Show the current services in the relationship editor before its first save.
+ */
+function handandvision_load_artist_services( $value, $post_id ) {
+    if ( null !== $value || ! is_numeric( $post_id ) || 'artist' !== get_post_type( $post_id ) ) {
+        return $value;
+    }
+
+    return wp_list_pluck( handandvision_get_artist_services( (int) $post_id ), 'ID' );
+}
+add_filter( 'acf/load_value/name=artist_services', 'handandvision_load_artist_services', 10, 2 );
+
+function handandvision_load_artist_service_gallery( $value, $post_id ) {
+    if ( ! is_numeric( $post_id ) || 'artist' !== get_post_type( $post_id ) ) {
+        return $value;
+    }
+
+    foreach ( handandvision_get_artist_translation_ids( (int) $post_id ) as $translation_id ) {
+        if ( metadata_exists( 'post', $translation_id, 'artist_service_gallery' ) ) {
+            return (int) get_post_meta( $translation_id, 'artist_service_gallery', true );
+        }
+    }
+
+    return (int) handandvision_is_kojo_artist( (int) $post_id );
+}
+add_filter( 'acf/load_value/name=artist_service_gallery', 'handandvision_load_artist_service_gallery', 10, 2 );
 
 /**
  * Resolve the best available portrait image ID for an artist.

@@ -165,10 +165,6 @@
 		}, 250);
 	};
 
-	const initArtistsNativeLoop = () => {
-		// Artists carousel is handled by ArtistsCarouselLoop in hv-main.js.
-	};
-
 	const initAllSwipers = () => {
 		if (typeof Swiper === "undefined") {
 			setTimeout(initAllSwipers, 100);
@@ -253,7 +249,54 @@
 			});
 		}
 
-		initArtistsNativeLoop();
+		const homeArtists = document.querySelector("[data-hv-home-artists]");
+		if (homeArtists && !initializedSwipers.has(homeArtists)) {
+			const controls = homeArtists.parentElement;
+			const nextEl = controls.querySelector(".hv-home-artists__arrow--next");
+			const prevEl = controls.querySelector(".hv-home-artists__arrow--prev");
+			initSwiper("[data-hv-home-artists]", {
+				slidesPerView: "auto",
+				spaceBetween: 16,
+				centerInsufficientSlides: true,
+				grabCursor: true,
+				speed: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 320,
+				navigation: { nextEl, prevEl },
+				a11y: {
+					nextSlideMessage: nextEl?.getAttribute("aria-label"),
+					prevSlideMessage: prevEl?.getAttribute("aria-label")
+				},
+				breakpoints: {
+					768: { spaceBetween: 24 }
+				}
+			});
+		}
+
+		const artistServices = document.querySelector(".hv-artist-services__carousel");
+		if (artistServices && !initializedSwipers.has(artistServices)) {
+			const rail = artistServices.parentElement;
+			const nextEl = rail.querySelector(".hv-artist-services__arrow--next");
+			const prevEl = rail.querySelector(".hv-artist-services__arrow--prev");
+			artistServices.querySelectorAll("img").forEach((image) => {
+				const hideBrokenImage = () => { image.hidden = true; };
+				image.addEventListener("error", hideBrokenImage, { once: true });
+				if (image.complete && !image.naturalWidth) hideBrokenImage();
+			});
+			initSwiper(".hv-artist-services__carousel", {
+				slidesPerView: 1.5,
+				spaceBetween: 14,
+				centerInsufficientSlides: true,
+				speed: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 320,
+				navigation: { nextEl, prevEl },
+				a11y: {
+					nextSlideMessage: nextEl?.getAttribute("aria-label"),
+					prevSlideMessage: prevEl?.getAttribute("aria-label")
+				},
+				breakpoints: {
+					768: { slidesPerView: 2.5, spaceBetween: 20 },
+					1024: { slidesPerView: 3, spaceBetween: 24 }
+				}
+			});
+		}
 
 		const artistProjects = document.querySelector(".hv-artist-projects-carousel");
 		if (artistProjects && !initializedSwipers.has(artistProjects)) {

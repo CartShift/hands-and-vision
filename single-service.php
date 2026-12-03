@@ -23,8 +23,8 @@ get_header();
 while ( have_posts() ) : the_post();
 
 $service_id = get_the_ID();
-$service_title = get_the_title();
 $is_hebrew = function_exists( 'handandvision_is_hebrew' ) ? handandvision_is_hebrew() : false;
+$service_title = handandvision_get_service_display_title( $service_id, $is_hebrew );
 
 // ACF Fields - All Protected
 $hero_image = function_exists( 'get_field' ) ? get_field( 'service_hero_image', $service_id ) : false;
@@ -61,14 +61,6 @@ $short_desc = handandvision_strip_dashes_from_copy( $short_desc );
 $full_desc = handandvision_strip_dashes_from_copy( $full_desc );
 $is_digital_art_service = function_exists( 'handandvision_is_digital_art_service' ) && handandvision_is_digital_art_service( $service_id );
 $uses_artist_sections = function_exists( 'handandvision_service_uses_artist_sections' ) && handandvision_service_uses_artist_sections( $service_id );
-
-// English title override
-if ( ! $is_hebrew && function_exists( 'get_field' ) ) {
-    $en_title = get_field( 'service_title_en', $service_id );
-    if ( ! empty( $en_title ) ) {
-        $service_title = $en_title;
-    }
-}
 
 if ( $is_digital_art_service ) {
     if ( empty( $full_desc ) ) {

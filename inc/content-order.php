@@ -32,6 +32,7 @@ function handandvision_get_service_display_order() {
 			'עיצוב במות',
 			'decorative objects for events',
 			'stage design',
+			'deco installations',
 			'event decor',
 			'decorative event objects',
 			'stage decor',
@@ -54,6 +55,7 @@ function handandvision_get_service_display_order() {
 			'digital art',
 			'digital design',
 			'digital art design',
+			'digital art & branding',
 		),
 		array(
 			'אומנות לייב באירועים',

@@ -406,7 +406,7 @@ function handandvision_enqueue_custom_assets() {
     if ( handandvision_needs_swiper_assets() ) {
         wp_enqueue_style( 'swiper', $theme_uri . '/assets/css/swiper-bundle.min.css', array(), '12.0.0' );
         wp_enqueue_script( 'swiper', $theme_uri . '/assets/js/swiper-bundle.min.js', array(), '12.0.0', true );
-        wp_enqueue_script( 'hv-swiper-init', $theme_uri . '/assets/js/hv-swiper-init.js', array( 'swiper' ), HV_THEME_VERSION, true );
+        wp_enqueue_script( 'hv-swiper-init', $theme_uri . '/assets/js/hv-swiper-init.js', array( 'swiper' ), (string) filemtime( $theme_dir . '/assets/js/hv-swiper-init.js' ), true );
     }
 
     if ( handandvision_needs_parallax_assets() ) {
@@ -686,10 +686,13 @@ add_action( 'wp', 'handandvision_replace_footer', 1 );
  */
 function handandvision_rename_home_menu_item( $items, $args ) {
     if ( isset( $args->theme_location ) && 'primary' === $args->theme_location ) {
-        $home_title = handandvision_is_hebrew() ? 'חזון' : 'HAND AND VISION';
+        $is_hebrew = handandvision_is_hebrew();
+        $home_title = $is_hebrew ? 'חזון' : 'HAND AND VISION';
         foreach ( $items as $item ) {
             if ( $item->url === home_url( '/' ) || $item->url === home_url() ) {
                 $item->title = $home_title;
+            } elseif ( ! $is_hebrew && 'post_type' === $item->type && 'service' === $item->object ) {
+                $item->title = handandvision_get_service_display_title( (int) $item->object_id, false );
             }
         }
     }

@@ -155,7 +155,7 @@ $is_hebrew = handandvision_is_hebrew();
                             if ( ! is_object( $service_item ) ) {
                                 continue;
                             }
-                            $s_title = get_the_title( $service_item->ID );
+                            $s_title = handandvision_get_service_display_title( $service_item->ID, $is_hebrew );
                             $s_desc  = get_field( 'service_short_description', $service_item->ID );
                             if ( empty( $s_desc ) ) {
                                 $s_desc = get_the_excerpt( $service_item->ID );
@@ -164,11 +164,7 @@ $is_hebrew = handandvision_is_hebrew();
                                 $s_desc = wp_trim_words( get_post_field( 'post_content', $service_item->ID ), 20 );
                             }
                             if ( ! $is_hebrew ) {
-                                $en_title = get_field( 'service_title_en', $service_item->ID );
                                 $en_desc  = get_field( 'service_desc_en', $service_item->ID );
-                                if ( ! empty( $en_title ) ) {
-                                    $s_title = $en_title;
-                                }
                                 if ( ! empty( $en_desc ) ) {
                                     $s_desc = $en_desc;
                                 }
@@ -216,6 +212,7 @@ $is_hebrew = handandvision_is_hebrew();
         array(
             'is_hebrew'       => $is_hebrew,
             'section_classes' => 'hv-section hv-section--white hv-home-artists',
+            'interactive'     => true,
         )
     );
     ?>

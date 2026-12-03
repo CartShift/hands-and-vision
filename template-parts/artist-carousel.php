@@ -55,6 +55,7 @@ $show_cta        = array_key_exists( 'show_cta', $args ) ? (bool) $args['show_ct
 $empty_text      = isset( $args['empty_text'] ) ? (string) $args['empty_text'] : ( $is_hebrew ? 'האמנים שלנו יוצגו כאן בקרוב.' : 'Our artists will be featured here soon.' );
 $eyebrow         = isset( $args['eyebrow'] ) ? (string) $args['eyebrow'] : ( $is_hebrew ? 'הקולקטיב' : 'The Collective' );
 $title           = isset( $args['title'] ) ? (string) $args['title'] : '';
+$interactive     = ! empty( $args['interactive'] );
 ?>
 
 <section class="<?php echo esc_attr( $section_classes ); ?>">
@@ -72,8 +73,8 @@ $title           = isset( $args['title'] ) ? (string) $args['title'] : '';
 	<?php endif; ?>
 
 	<?php if ( ! empty( $artists ) ) : ?>
-	<div class="hv-artists-showcase-bleed hv-carousel-bleed">
-		<div class="hv-artists-showcase swiper">
+	<div class="<?php echo $interactive ? 'hv-home-artists__carousel' : 'hv-artists-showcase-bleed hv-carousel-bleed'; ?>">
+		<div class="hv-artists-showcase swiper"<?php if ( $interactive ) : ?> id="hv-home-artists-track" data-hv-home-artists dir="<?php echo $is_hebrew ? 'rtl' : 'ltr'; ?>"<?php endif; ?>>
 			<div class="swiper-wrapper">
 			<?php foreach ( $artists as $i => $artist_item ) :
 				$artist_id = is_object( $artist_item ) ? $artist_item->ID : (int) $artist_item;
@@ -101,6 +102,15 @@ $title           = isset( $args['title'] ) ? (string) $args['title'] : '';
 								<?php echo wp_kses_post( $a_image_html ); ?>
 							<?php elseif ( $a_image_url ) : ?>
 								<img src="<?php echo esc_url( $a_image_url ); ?>" alt="<?php echo esc_attr( $a_name ); ?>" class="hv-artist-card__img" loading="lazy">
+							<?php elseif ( $interactive ) : ?>
+								<?php
+								$words = preg_split( '/\s+/u', trim( $a_name ), 3, PREG_SPLIT_NO_EMPTY );
+								$initials = '';
+								foreach ( array_slice( $words, 0, 2 ) as $word ) {
+									$initials .= mb_substr( $word, 0, 1 );
+								}
+								?>
+								<div class="hv-artist-card__placeholder" aria-hidden="true"><span><?php echo esc_html( mb_strtoupper( $initials ) ); ?></span></div>
 							<?php else : ?>
 								<div class="hv-artist-card__placeholder" style="background: linear-gradient(135deg, hsl(<?php echo (int) ( 30 + $i * 15 ); ?>, 15%, 75%) 0%, hsl(<?php echo (int) ( 40 + $i * 15 ); ?>, 20%, 65%) 100%);"></div>
 							<?php endif; ?>
@@ -116,6 +126,16 @@ $title           = isset( $args['title'] ) ? (string) $args['title'] : '';
 			<?php endforeach; ?>
 			</div>
 		</div>
+		<?php if ( $interactive && count( $artists ) > 1 ) : ?>
+			<div class="hv-home-artists__controls">
+				<button type="button" class="hv-home-artists__arrow hv-home-artists__arrow--prev" aria-controls="hv-home-artists-track" aria-label="<?php echo $is_hebrew ? 'לאמן הקודם' : 'Previous artist'; ?>">
+					<span aria-hidden="true"><?php echo $is_hebrew ? '→' : '←'; ?></span>
+				</button>
+				<button type="button" class="hv-home-artists__arrow hv-home-artists__arrow--next" aria-controls="hv-home-artists-track" aria-label="<?php echo $is_hebrew ? 'לאמן הבא' : 'Next artist'; ?>">
+					<span aria-hidden="true"><?php echo $is_hebrew ? '←' : '→'; ?></span>
+				</button>
+			</div>
+		<?php endif; ?>
 	</div>
 	<?php if ( $show_cta ) : ?>
 	<div class="hv-container hv-text-center hv-mt-8">

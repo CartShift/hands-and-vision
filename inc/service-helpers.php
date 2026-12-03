@@ -23,6 +23,169 @@ function handandvision_get_service_icon_svg( $index = 0 ) {
 }
 
 /**
+ * Return the artist's published services in the selected order.
+ *
+ * @param int $artist_id Artist post ID.
+ * @return WP_Post[]
+ */
+function handandvision_get_artist_services( $artist_id ) {
+    $artist_ids = handandvision_get_artist_translation_ids( $artist_id );
+    $service_ids = null;
+    foreach ( $artist_ids as $source_id ) {
+        // A translation can override the shared selection, including clearing it.
+        if ( metadata_exists( 'post', $source_id, 'artist_services' ) ) {
+            $service_ids = get_post_meta( $source_id, 'artist_services', true );
+            break;
+        }
+    }
+    if ( null === $service_ids && handandvision_is_kojo_artist( $artist_id ) ) {
+        $service_ids = handandvision_get_kojo_default_services();
+    }
+
+    $services = array();
+    $language = handandvision_get_current_language();
+    foreach ( array_filter( wp_parse_id_list( (array) $service_ids ) ) as $service_id ) {
+        $translated_id = function_exists( 'pll_get_post' ) ? pll_get_post( $service_id, $language ) : 0;
+        $service = get_post( $translated_id ?: $service_id );
+        if ( $service && 'service' === $service->post_type && 'publish' === $service->post_status && ! $service->post_password ) {
+            $services[ $service->ID ] = $service;
+        }
+    }
+
+    return array_values( $services );
+}
+
+/**
+ * Return the current artist and any translated versions.
+ */
+function handandvision_get_artist_translation_ids( $artist_id ) {
+    $translations = function_exists( 'pll_get_post_translations' ) ? pll_get_post_translations( $artist_id ) : array();
+    return array_unique( array_merge( array( $artist_id ), array_values( $translations ) ) );
+}
+
+function handandvision_is_kojo_artist( $artist_id ) {
+    foreach ( handandvision_get_artist_translation_ids( $artist_id ) as $translation_id ) {
+        if ( 'kojo-alexander-green' === get_post_field( 'post_name', $translation_id ) ) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * Identify a catalog service independently of its display label.
+ */
+function handandvision_get_service_category( $service_id ) {
+    $slug = get_post_field( 'post_name', $service_id );
+
+    if ( 'live-art' === $slug || handandvision_is_live_event_art_service( $service_id ) ) {
+        return 'live';
+    }
+    if ( 'stage-design' === $slug || false !== strpos( $slug, 'deco-install' ) || handandvision_is_decorative_event_objects_service( $service_id ) ) {
+        return 'deco';
+    }
+    if ( handandvision_is_digital_art_service( $service_id ) ) {
+        return 'digital';
+    }
+    if ( false !== strpos( $slug, 'immersive' ) || handandvision_is_spatial_art_service( $service_id ) ) {
+        return 'immersive';
+    }
+
+    return handandvision_is_object_design_service( $service_id ) ? 'industrial' : '';
+}
+
+/**
+ * Return the shared service title used throughout the site.
+ */
+function handandvision_get_service_display_title( $service_id, $is_hebrew ) {
+    $title = get_the_title( $service_id );
+    if ( $is_hebrew ) {
+        return $title;
+    }
+
+    $labels = array(
+        'live'       => 'Live Art',
+        'deco'       => 'Deco Installations',
+        'digital'    => 'Digital Art & Branding',
+        'immersive' => 'Immersive Art',
+        'industrial' => 'Industrial Art Objects',
+    );
+    $category = handandvision_get_service_category( $service_id );
+    if ( ! $category && function_exists( 'pll_get_post' ) ) {
+        $hebrew_id = pll_get_post( $service_id, 'he' );
+        $category  = $hebrew_id ? handandvision_get_service_category( $hebrew_id ) : '';
+    }
+    if ( isset( $labels[ $category ] ) ) {
+        return $labels[ $category ];
+    }
+
+    $english_title = function_exists( 'get_field' ) ? get_field( 'service_title_en', $service_id ) : '';
+    return $english_title ?: $title;
+}
+
+/**
+ * Supply Kojo's catalog services until an editor saves a selection.
+ *
+ * @return int[]
+ */
+function handandvision_get_kojo_default_services() {
+    $services = get_posts( array(
+        'post_type'      => 'service',
+        'post_status'    => 'publish',
+        'posts_per_page' => -1,
+        'orderby'        => array( 'menu_order' => 'ASC', 'ID' => 'ASC' ),
+        'fields'         => 'ids',
+        'has_password'   => false,
+    ) );
+
+    $selection = array_fill_keys( array( 'live', 'deco', 'digital', 'immersive', 'industrial' ), 0 );
+    foreach ( $services as $service_id ) {
+        $category = handandvision_get_service_category( $service_id );
+        if ( isset( $selection[ $category ] ) && ! $selection[ $category ] ) {
+            $selection[ $category ] = $service_id;
+        }
+    }
+
+    return array_values( array_filter( $selection ) );
+}
+
+/**
+ * Pick the first usable service image, including on local imports with missing uploads.
+ *
+ * @param int $service_id Service post ID.
+ * @return string
+ */
+function handandvision_get_artist_service_cover( $service_id ) {
+    $uploads = wp_get_upload_dir();
+    $check_local_file = in_array( wp_parse_url( home_url(), PHP_URL_HOST ), array( 'localhost', '127.0.0.1', '[::1]' ), true )
+        || in_array( wp_get_environment_type(), array( 'local', 'development' ), true );
+    $upload_path = trailingslashit( (string) wp_parse_url( $uploads['baseurl'], PHP_URL_PATH ) );
+    $upload_host = wp_parse_url( $uploads['baseurl'], PHP_URL_HOST );
+
+    foreach ( handandvision_get_service_carousel_image_ids( $service_id ) as $image_id ) {
+        foreach ( array( 'medium_large', 'full' ) as $size ) {
+            $url = wp_get_attachment_image_url( $image_id, $size );
+            if ( ! $url ) {
+                continue;
+            }
+
+            $path = (string) wp_parse_url( $url, PHP_URL_PATH );
+            if ( $check_local_file && $upload_host === wp_parse_url( $url, PHP_URL_HOST ) && 0 === strpos( $path, $upload_path ) ) {
+                $relative_path = rawurldecode( substr( $path, strlen( $upload_path ) ) );
+                if ( ! is_file( trailingslashit( $uploads['basedir'] ) . $relative_path ) ) {
+                    continue;
+                }
+            }
+
+            return $url;
+        }
+    }
+
+    return '';
+}
+
+/**
  * Detect the Digital Art service for editorial fallback copy.
  *
  * @param int $service_id Service post ID.

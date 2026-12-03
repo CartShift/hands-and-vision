@@ -83,7 +83,7 @@ $current_year = wp_date( 'Y' );
                     ] );
                     foreach ( $services as $service ) :
                         ?>
-                        <li><a href="<?php echo esc_url( get_permalink( $service->ID ) ); ?>"><?php echo esc_html( $service->post_title ); ?></a></li>
+                        <li><a href="<?php echo esc_url( get_permalink( $service->ID ) ); ?>"><?php echo esc_html( handandvision_get_service_display_title( $service->ID, handandvision_is_hebrew() ) ); ?></a></li>
                     <?php endforeach; ?>
                 </ul>
             </div>

@@ -403,12 +403,15 @@ class HV_SEO {
 
 	private function get_localized_title( $post_id = null ) {
 		$post_id = $post_id ?: get_the_ID();
+		if ( 'service' === get_post_type( $post_id ) ) {
+			return handandvision_get_service_display_title( $post_id, handandvision_is_hebrew() );
+		}
+
 
 		if ( ! handandvision_is_hebrew() && function_exists( 'get_field' ) ) {
 			$post_type = get_post_type( $post_id );
 			$map       = array(
 				'product' => 'product_title_en',
-				'service' => 'service_title_en',
 			);
 			if ( isset( $map[ $post_type ] ) ) {
 				$en = get_field( $map[ $post_type ], $post_id );

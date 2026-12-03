@@ -21,16 +21,20 @@ $video_url    = get_field( 'artist_video', $artist_id );
 
 $biography_language = function_exists( 'pll_get_post_language' ) ? pll_get_post_language( $artist_id ) : false;
 $biography_language = $biography_language ?: strtok( get_locale(), '_-' );
-$show_localized_bio = $biography_language === handandvision_get_current_language();
+$current_language = handandvision_get_current_language();
+$show_localized_bio = $biography_language === $current_language;
+$use_english_fields = ! $show_localized_bio && 'en' === $current_language && ! function_exists( 'pll_get_post' );
 
-$short_bio = $show_localized_bio ? (string) get_field( 'artist_short_biography', $artist_id, false ) : '';
+$short_bio_field = $use_english_fields ? 'field_artist_short_biography_en' : 'artist_short_biography';
+$short_bio = $show_localized_bio || $use_english_fields ? (string) get_field( $short_bio_field, $artist_id, false ) : '';
 $has_short_bio = '' !== trim( $short_bio );
 if ( $has_short_bio ) {
 	$name_line = '/\A(' . preg_quote( $artist_name, '/' ) . ')\R(?!\R)/u';
 	$short_bio = wpautop( esc_html( preg_replace( $name_line, '$1' . "\n\n", $short_bio ) ), false );
 }
 
-$full_bio_raw = $show_localized_bio ? (string) get_field( 'artist_full_autobiography', $artist_id, false ) : '';
+$full_bio_field = $use_english_fields ? 'field_artist_full_autobiography_en' : 'artist_full_autobiography';
+$full_bio_raw = $show_localized_bio || $use_english_fields ? (string) get_field( $full_bio_field, $artist_id, false ) : '';
 if ( trim( $full_bio_raw ) === wp_strip_all_tags( $full_bio_raw ) ) {
 	// Plain-text sources often use a single newline between paragraphs as well as within them.
 	$full_bio_raw = preg_replace( '/\A([^\r\n]{1,56})\R(?=[^\r\n]{1,64}\R\R)/u', '$1' . "\n\n", $full_bio_raw );
@@ -61,6 +65,9 @@ $has_statement = $has_short_bio || $has_full_bio || $has_legacy_bio || ! empty( 
 
 $artist_gallery_items = handandvision_get_artist_gallery_items( $artist_id );
 $projects_count       = is_array( $artist_gallery_items ) ? count( $artist_gallery_items ) : 0;
+$artist_services      = handandvision_get_artist_services( $artist_id );
+$is_kojo              = handandvision_is_kojo_artist( $artist_id );
+$show_service_gallery = (bool) get_field( 'field_artist_service_gallery', $artist_id );
 
 $archive_url     = get_post_type_archive_link( 'artist' );
 $initial_letter  = function_exists( 'mb_substr' ) ? mb_substr( $artist_name, 0, 1, 'UTF-8' ) : substr( $artist_name, 0, 1 );
@@ -124,7 +131,7 @@ $social_label = array(
 			</div>
 
 			<?php
-			$scroll_target = $has_statement ? '#hv-artist-bio' : ( ! empty( $artist_gallery_items ) ? '#hv-artist-works' : '' );
+			$scroll_target = $has_statement ? '#hv-artist-bio' : ( ( $artist_services || $show_service_gallery ) ? '#hv-artist-services' : ( $projects_count ? '#hv-artist-works' : '' ) );
 			if ( $scroll_target ) :
 			?>
 			<a href="<?php echo esc_attr( $scroll_target ); ?>" class="hv-artist-cinema-hero__scroll" aria-label="<?php echo esc_attr( $is_hebrew ? 'גלול לתוכן' : 'Scroll to content' ); ?>">
@@ -165,6 +172,17 @@ $social_label = array(
 	</section>
 	<?php endif; ?>
 
+	<?php
+	get_template_part( 'template-parts/artist/services', null, array(
+		'services'     => $artist_services,
+		'is_hebrew'    => $is_hebrew,
+		'is_kojo'      => $is_kojo,
+		'artist_name'  => $is_kojo ? 'Kojo' : $artist_name,
+		'show_gallery' => $show_service_gallery,
+		'gallery_items' => $artist_gallery_items,
+	) );
+	?>
+
 	<?php if ( ! empty( $artist_gallery_items ) ) : ?>
 	<section id="hv-artist-works" class="hv-section hv-artist-projects-carousel-section hv-artist-projects-editorial">
 		<div class="hv-container">
@@ -202,35 +220,6 @@ $social_label = array(
 		</div>
 	</section>
 	<?php endif; ?>
-
-	<?php
-	if ( class_exists( 'WooCommerce' ) ) {
-		$artist_products = handandvision_get_artist_products( $artist_id );
-		if ( ! empty( $artist_products ) ) :
-	?>
-	<section class="hv-section hv-artist-shop-premium hv-artist-shop-editorial" aria-label="<?php echo esc_attr( $is_hebrew ? 'יצירות לרכישה' : 'Artwork for purchase' ); ?>">
-		<div class="hv-container">
-			<div class="hv-product-grid-premium">
-				<?php foreach ( $artist_products as $product_post ) :
-					$product = wc_get_product( $product_post->ID );
-					if ( ! $product ) continue;
-				?>
-				<div class="hv-product-card-minimal">
-					<a href="<?php echo esc_url( get_permalink( $product_post->ID ) ); ?>" class="hv-product-card-minimal__link" data-product-id="<?php echo esc_attr( (string) $product_post->ID ); ?>">
-						<div class="hv-product-card-minimal__image">
-							<?php echo $product->get_image('woocommerce_thumbnail'); ?>
-						</div>
-						<div class="hv-product-card-minimal__details">
-							<h3 class="hv-product-card-minimal__title"><?php echo esc_html( $product->get_name() ); ?></h3>
-							<span class="hv-product-card-minimal__price"><?php echo $product->get_price_html(); ?></span>
-						</div>
-					</a>
-				</div>
-				<?php endforeach; ?>
-			</div>
-		</div>
-	</section>
-	<?php endif; } ?>
 
 </main>
 

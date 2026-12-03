@@ -55,13 +55,11 @@ get_template_part( 'template-parts/hero/page-hero', null, array(
                 $short_desc_acf = function_exists( 'get_field' ) ? get_field( 'service_short_description', $service->ID ) : '';
                 $short_desc = $short_desc_acf ?: wp_trim_words( $service->post_content, 25 );
 
-                $service_title = $service->post_title;
+                $service_title = handandvision_get_service_display_title( $service->ID, $is_hebrew );
 
                 // Handle language-specific fields
                 if ( ! $is_hebrew ) {
-                    $en_title = get_field( 'service_title_en', $service->ID );
                     $en_desc  = get_field( 'service_desc_en', $service->ID );
-                    if ( ! empty( $en_title ) ) $service_title = $en_title;
                     if ( ! empty( $en_desc ) ) $short_desc = $en_desc;
                 }
 

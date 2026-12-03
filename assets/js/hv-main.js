@@ -1542,7 +1542,7 @@
 
 	const ArtistsCarouselNativeLoop = {
 		init: function () {
-			const scroller = document.querySelector(".hv-artists-showcase");
+			const scroller = document.querySelector(".hv-artists-showcase:not([data-hv-home-artists])");
 			if (!scroller || scroller.dataset.hvArtistsNativeLoop === "ready") return;
 
 			const wrapper = scroller.querySelector(".swiper-wrapper");
