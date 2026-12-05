@@ -426,7 +426,6 @@ function handandvision_get_service_artist_project_groups( $service_id, $related_
  * @return array
  */
 function handandvision_get_service_artist_showcase( $service_id ) {
-	$is_art_gallery = 'art-gallery' === get_post_field( 'post_name', $service_id );
 	$configured_sections = handandvision_get_service_artist_sections_meta( $service_id );
 	if ( empty( $configured_sections ) ) {
 		$configured_sections = function_exists( 'get_field' ) ? get_field( 'service_artist_sections', $service_id ) : array();
@@ -470,7 +469,7 @@ function handandvision_get_service_artist_showcase( $service_id ) {
 		}
 		$projects = array();
 
-		foreach ( $is_art_gallery ? $artworks : array_slice( $artworks, 0, 6 ) as $image ) {
+		foreach ( $artworks as $image ) {
 			if ( ! is_array( $image ) || empty( $image['url'] ) ) {
 				continue;
 			}
@@ -490,11 +489,11 @@ function handandvision_get_service_artist_showcase( $service_id ) {
 			'link'        => get_permalink( $artist_id ),
 			'portrait'    => handandvision_get_service_artist_portrait_url( $artist_id ),
 			'deeper_text' => handandvision_strip_dashes_from_copy( (string) ( $section['deeper_text'] ?? '' ) ),
-			'projects'    => $is_art_gallery ? $projects : array_pad( $projects, 6, array() ),
+			'projects'    => $projects,
 		);
 	}
 
-	if ( ! empty( $showcase ) || $is_art_gallery ) {
+	if ( ! empty( $showcase ) || 'art-gallery' === get_post_field( 'post_name', $service_id ) ) {
 		return $showcase;
 	}
 
@@ -534,7 +533,7 @@ function handandvision_get_service_artist_showcase( $service_id ) {
 				'link'        => get_permalink( $artist_id ),
 				'portrait'    => handandvision_get_service_artist_portrait_url( $artist_id ),
 				'deeper_text' => '',
-				'projects'    => array_pad( array(), 6, array() ),
+				'projects'    => array(),
 			);
 		}
 
@@ -554,13 +553,13 @@ function handandvision_get_service_artist_showcase( $service_id ) {
 
 	foreach ( $artists as $index => $artist ) {
 		$artist_id = handandvision_find_artist_id_by_terms( $artist['terms'] );
-		$projects  = $artist_id ? handandvision_get_service_projects_for_artist( $service_id, $artist_id, 6 ) : array();
+		$projects  = $artist_id ? handandvision_get_service_projects_for_artist( $service_id, $artist_id, 0 ) : array();
 
 		$artists[ $index ]['id']       = $artist_id;
 		$artists[ $index ]['link']     = $artist_id ? get_permalink( $artist_id ) : '';
 		$artists[ $index ]['portrait'] = $artist_id ? handandvision_get_service_artist_portrait_url( $artist_id ) : '';
 		$artists[ $index ]['deeper_text'] = '';
-		$artists[ $index ]['projects'] = array_pad( array_slice( $projects, 0, 6 ), 6, array() );
+		$artists[ $index ]['projects'] = $projects;
 	}
 
 	return $artists;
@@ -657,7 +656,7 @@ function handandvision_get_service_artist_portrait_url( $artist_id ) {
  *
  * @param int $service_id Service post ID.
  * @param int $artist_id  Artist post ID.
- * @param int $limit      Maximum projects.
+ * @param int $limit      Maximum projects, or zero to include all service projects.
  * @return array
  */
 function handandvision_get_service_projects_for_artist( $service_id, $artist_id, $limit = 6 ) {
@@ -683,8 +682,10 @@ function handandvision_get_service_projects_for_artist( $service_id, $artist_id,
 		);
 	}
 
-	if ( count( $projects ) < $limit && function_exists( 'handandvision_get_artist_gallery_items' ) ) {
-		$artist_gallery = handandvision_get_artist_gallery_items( $artist_id, $limit );
+	// Keep the existing small fallback from the artist's separate gallery.
+	$fallback_size = $limit > 0 ? $limit : 6;
+	if ( count( $projects ) < $fallback_size && function_exists( 'handandvision_get_artist_gallery_items' ) ) {
+		$artist_gallery = handandvision_get_artist_gallery_items( $artist_id, $fallback_size );
 		foreach ( $artist_gallery as $item ) {
 			$image_url = isset( $item['image'] ) ? $item['image'] : ( $item['url'] ?? '' );
 			if ( ! $image_url ) {
@@ -699,13 +700,13 @@ function handandvision_get_service_projects_for_artist( $service_id, $artist_id,
 				'link'  => get_permalink( $artist_id ),
 			);
 
-			if ( count( $projects ) >= $limit ) {
+			if ( count( $projects ) >= $fallback_size ) {
 				break;
 			}
 		}
 	}
 
-	return array_slice( $projects, 0, $limit );
+	return $limit > 0 ? array_slice( $projects, 0, $limit ) : $projects;
 }
 
 /**

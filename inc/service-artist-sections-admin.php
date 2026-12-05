@@ -64,9 +64,8 @@ add_action( 'admin_enqueue_scripts', 'handandvision_enqueue_service_artist_secti
 function handandvision_render_service_artist_sections_metabox( $post ) {
 	wp_nonce_field( 'hv_save_service_artist_sections', 'hv_service_artist_sections_nonce' );
 
-	$sections       = handandvision_get_service_artist_sections_meta( $post->ID );
-	$is_art_gallery = 'art-gallery' === $post->post_name;
-	$artists        = get_posts(
+	$sections = handandvision_get_service_artist_sections_meta( $post->ID );
+	$artists  = get_posts(
 		array(
 			'post_type'              => 'artist',
 			'posts_per_page'         => -1,
@@ -87,13 +86,13 @@ function handandvision_render_service_artist_sections_metabox( $post ) {
 			<button type="button" class="button" aria-expanded="false" aria-controls="hv_service_artist_sections" data-hv-expand-gallery>הרחיבי את אזור התמונות</button>
 		</div>
 		<p class="hv-service-admin__intro">
-			<?php echo esc_html( $is_art_gallery ? 'בחרי אמן/ית והוסיפי תמונה אחת או כמה תמונות יחד.' : 'כאן מעלים את התמונות שמופיעות בעמוד השירות לפי הסקיצה: בוחרים אמן/ית, מוסיפים עד 6 יצירות, ואפשר להוסיף עוד סקשנים לאמנים נוספים.' ); ?>
+			בחרי אמן/ית והוסיפי תמונה אחת או כמה תמונות יחד.
 		</p>
 
 		<div class="hv-service-admin__sections" data-hv-service-artist-sections>
 			<?php
 			foreach ( $sections as $index => $section ) {
-				handandvision_render_service_artist_section_row( (int) $index, $section, $artists, $is_art_gallery );
+				handandvision_render_service_artist_section_row( (int) $index, $section, $artists );
 			}
 			?>
 		</div>
@@ -103,13 +102,11 @@ function handandvision_render_service_artist_sections_metabox( $post ) {
 		</button>
 
 		<script type="text/template" id="hv-service-artist-section-template">
-			<?php handandvision_render_service_artist_section_row( '__index__', array(), $artists, $is_art_gallery ); ?>
+			<?php handandvision_render_service_artist_section_row( '__index__', array(), $artists ); ?>
 		</script>
-		<?php if ( $is_art_gallery ) : ?>
-			<template id="hv-service-image-template">
-				<?php handandvision_render_service_artist_image_slot( '', 0, 0, true ); ?>
-			</template>
-		<?php endif; ?>
+		<template id="hv-service-image-template">
+			<?php handandvision_render_service_artist_image_slot( 0, 0 ); ?>
+		</template>
 	</div>
 	<?php
 }
@@ -186,11 +183,10 @@ function handandvision_get_service_artist_sections_editor_defaults( $service_id 
  * @param int|string $index   Row index.
  * @param array      $section Saved section.
  * @param array      $artists Artist posts.
- * @param bool       $is_art_gallery Whether this section belongs to the Art Gallery.
  */
-function handandvision_render_service_artist_section_row( $index, $section, $artists, $is_art_gallery ) {
+function handandvision_render_service_artist_section_row( $index, $section, $artists ) {
 	$artist_id   = isset( $section['artist_id'] ) ? (int) $section['artist_id'] : 0;
-	$artwork_ids = isset( $section['artwork_ids'] ) && is_array( $section['artwork_ids'] ) ? $section['artwork_ids'] : array();
+	$artwork_ids = isset( $section['artwork_ids'] ) && is_array( $section['artwork_ids'] ) ? array_values( array_filter( array_map( 'absint', $section['artwork_ids'] ) ) ) : array();
 	$deeper_text = isset( $section['deeper_text'] ) ? (string) $section['deeper_text'] : '';
 	?>
 	<div class="hv-service-admin-section" data-hv-artist-section>
@@ -221,10 +217,8 @@ function handandvision_render_service_artist_section_row( $index, $section, $art
 			</select>
 		</label>
 
-		<?php if ( $is_art_gallery ) : ?>
-			<p><button type="button" class="button" data-hv-add-gallery-images>הוסיפי תמונות</button></p>
-			<input type="hidden" name="hv_service_artist_sections[<?php echo esc_attr( $index ); ?>][gallery_artwork_ids]" value="<?php echo esc_attr( implode( ',', $artwork_ids ) ); ?>" data-hv-gallery-image-ids>
-		<?php endif; ?>
+		<p><button type="button" class="button" data-hv-add-gallery-images>הוסיפי תמונות</button></p>
+		<input type="hidden" name="hv_service_artist_sections[<?php echo esc_attr( $index ); ?>][gallery_artwork_ids]" value="<?php echo esc_attr( implode( ',', $artwork_ids ) ); ?>" data-hv-gallery-image-ids>
 		<div class="hv-service-admin-layout">
 			<p>גררי תמונה או השתמשי בכפתורי הקדימי ואחרי. הסדר נקרא מימין לשמאל, שלוש תמונות בשורה.</p>
 			<label>
@@ -237,8 +231,8 @@ function handandvision_render_service_artist_section_row( $index, $section, $art
 		</div>
 		<p class="screen-reader-text" role="status" data-hv-gallery-status></p>
 		<div class="hv-service-admin-artworks" role="group" aria-label="תמונות לעבודות של האמן" data-hv-artworks data-hv-preview="desktop">
-			<?php foreach ( $is_art_gallery ? $artwork_ids : array_pad( array_slice( $artwork_ids, 0, 6 ), 6, 0 ) as $slot => $attachment_id ) : ?>
-				<?php handandvision_render_service_artist_image_slot( $index, $slot, (int) $attachment_id, $is_art_gallery ); ?>
+			<?php foreach ( $artwork_ids as $slot => $attachment_id ) : ?>
+				<?php handandvision_render_service_artist_image_slot( $slot, $attachment_id ); ?>
 			<?php endforeach; ?>
 		</div>
 
@@ -256,23 +250,17 @@ function handandvision_render_service_artist_section_row( $index, $section, $art
 }
 
 /**
- * Render one sortable artwork or empty slot in the service editor.
+ * Render one sortable artwork card in the service editor.
  *
- * @param int|string $index Section index.
- * @param int        $slot Slot index.
- * @param int        $attachment_id Attachment ID.
- * @param bool       $is_art_gallery Whether this section belongs to the Art Gallery.
+ * @param int $slot Slot index.
+ * @param int $attachment_id Attachment ID (zero for the card template).
  */
-function handandvision_render_service_artist_image_slot( $index, $slot, $attachment_id, $is_art_gallery ) {
+function handandvision_render_service_artist_image_slot( $slot, $attachment_id ) {
 	$image_url = $attachment_id ? wp_get_attachment_image_url( $attachment_id, 'medium' ) : '';
 	?>
 	<div class="hv-service-admin-image-slot <?php echo $attachment_id ? 'is-filled' : ''; ?>" data-hv-image-slot>
-		<input type="hidden"
-			<?php if ( ! $is_art_gallery ) : ?>
-				name="hv_service_artist_sections[<?php echo esc_attr( $index ); ?>][artwork_ids][<?php echo esc_attr( $slot ); ?>]"
-			<?php endif; ?>
-			value="<?php echo esc_attr( $attachment_id ); ?>" data-hv-image-id>
-		<div class="hv-service-admin-image-slot__order" data-hv-image-order <?php if ( ! $attachment_id ) : ?>hidden<?php endif; ?>>
+		<input type="hidden" value="<?php echo esc_attr( $attachment_id ); ?>" data-hv-image-id>
+		<div class="hv-service-admin-image-slot__order">
 			<span class="hv-service-admin-image-slot__handle" data-hv-drag-image>גררי <span data-hv-image-position><?php echo esc_html( $slot + 1 ); ?></span></span>
 			<button type="button" class="button" data-hv-move-image="earlier">הקדימי</button>
 			<button type="button" class="button" data-hv-move-image="later">אחרי</button>
@@ -280,7 +268,7 @@ function handandvision_render_service_artist_image_slot( $index, $slot, $attachm
 		<div class="hv-service-admin-image-slot__preview" data-hv-image-preview>
 			<?php if ( $image_url ) : ?>
 				<img src="<?php echo esc_url( $image_url ); ?>" alt="" loading="lazy" draggable="false">
-			<?php else : ?>
+			<?php elseif ( $attachment_id ) : ?>
 				<span>תמונה <?php echo esc_html( sprintf( '%02d', $slot + 1 ) ); ?></span>
 			<?php endif; ?>
 		</div>
@@ -314,7 +302,6 @@ function handandvision_save_service_artist_sections( $post_id ) {
 		? wp_unslash( $_POST['hv_service_artist_sections'] )
 		: array();
 	$sections     = array();
-	$is_art_gallery = 'art-gallery' === get_post_field( 'post_name', $post_id );
 
 	foreach ( $raw_sections as $raw_section ) {
 		if ( ! is_array( $raw_section ) ) {
@@ -323,13 +310,10 @@ function handandvision_save_service_artist_sections( $post_id ) {
 
 		$artist_id = isset( $raw_section['artist_id'] ) ? (int) $raw_section['artist_id'] : 0;
 		$ids       = isset( $raw_section['artwork_ids'] ) && is_array( $raw_section['artwork_ids'] ) ? $raw_section['artwork_ids'] : array();
-		if ( $is_art_gallery && isset( $raw_section['gallery_artwork_ids'] ) && is_string( $raw_section['gallery_artwork_ids'] ) ) {
+		if ( isset( $raw_section['gallery_artwork_ids'] ) && is_string( $raw_section['gallery_artwork_ids'] ) ) {
 			$ids = explode( ',', $raw_section['gallery_artwork_ids'] );
 		}
 		$ids = array_values( array_filter( array_map( 'absint', $ids ) ) );
-		if ( ! $is_art_gallery ) {
-			$ids = array_slice( $ids, 0, 6 );
-		}
 
 		if ( ! $artist_id && empty( $ids ) ) {
 			continue;

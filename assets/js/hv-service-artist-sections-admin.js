@@ -10,14 +10,6 @@
 		});
 	}
 
-	function emptyPreview($slot) {
-		var slotIndex = $slot.index() + 1;
-		$slot.removeClass('is-filled');
-		$slot.find('[data-hv-image-id]').val('');
-		$slot.find('[data-hv-image-preview]').html('<span>תמונה ' + String(slotIndex).padStart(2, '0') + '</span>');
-		$slot.find('[data-hv-remove-image]').prop('disabled', true);
-	}
-
 	function setImage($slot, attachment) {
 		var preview = attachment.sizes && attachment.sizes.medium ? attachment.sizes.medium.url : attachment.url;
 		var image = document.createElement('img');
@@ -34,28 +26,18 @@
 	function syncGalleryImages($section) {
 		var ids = [];
 		var $slots = $section.find('[data-hv-image-slot]');
-		var total = $slots.filter('.is-filled').length;
+		var total = $slots.length;
 
 		$slots.each(function (index) {
 			var $slot = $(this);
-			var $input = $slot.find('[data-hv-image-id]');
-			var id = Number($input.val());
-			if ($input[0].name) {
-				$input[0].name = $input[0].name.replace(/\[artwork_ids\]\[\d+\]$/, '[artwork_ids][' + index + ']');
-			}
-			$slot.find('[data-hv-image-order]').prop('hidden', !id);
-			if (!id) {
-				$slot.find('[data-hv-image-preview] span').text('תמונה ' + String(index + 1).padStart(2, '0'));
-				return;
-			}
-			ids.push(id);
-			$slot.find('[data-hv-image-position]').text(ids.length);
-			$slot.find('[data-hv-move-image="earlier"]').attr('aria-disabled', String(ids.length === 1));
-			$slot.find('[data-hv-move-image="later"]').attr('aria-disabled', String(ids.length === total));
+			ids.push($slot.find('[data-hv-image-id]').val());
+			$slot.find('[data-hv-image-position]').text(index + 1);
+			$slot.find('[data-hv-move-image="earlier"]').attr('aria-disabled', String(index === 0));
+			$slot.find('[data-hv-move-image="later"]').attr('aria-disabled', String(index === total - 1));
 		});
 		var $galleryIds = $section.find('[data-hv-gallery-image-ids]');
 		var order = ids.join(',');
-		if ($galleryIds.length && $galleryIds.val() !== order) {
+		if ($galleryIds.val() !== order) {
 			$galleryIds.val(order).trigger('change');
 		}
 	}
@@ -229,14 +211,9 @@
 	$(document).on('click', '[data-hv-remove-image]', function () {
 		var $slot = $(this).closest('[data-hv-image-slot]');
 		var $section = $slot.closest('[data-hv-artist-section]');
-		if ($section.find('[data-hv-gallery-image-ids]').length) {
-			var $nextSlot = $slot.next().add($slot.prev()).last();
-			$slot.remove();
-			syncGalleryImages($section);
-			($nextSlot.length ? $nextSlot.find('[data-hv-remove-image]') : $section.find('[data-hv-add-gallery-images]')).trigger('focus');
-			return;
-		}
-		emptyPreview($slot);
+		var $nextSlot = $slot.next().add($slot.prev()).last();
+		$slot.remove();
 		syncGalleryImages($section);
+		($nextSlot.length ? $nextSlot.find('[data-hv-remove-image]') : $section.find('[data-hv-add-gallery-images]')).trigger('focus');
 	});
 })(jQuery);

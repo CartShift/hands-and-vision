@@ -104,7 +104,7 @@ if ( $uses_artist_sections && empty( $related_artists ) ) {
     );
 }
 
-$service_artist_showcase = ( $uses_artist_sections && function_exists( 'handandvision_get_service_artist_showcase' ) )
+$service_artist_showcase = function_exists( 'handandvision_get_service_artist_showcase' )
     ? handandvision_get_service_artist_showcase( $service_id )
     : array();
 $service_artist_sections_heading = function_exists( 'handandvision_get_service_artist_sections_heading' )
@@ -211,9 +211,9 @@ $service_artist_sections_heading = function_exists( 'handandvision_get_service_a
                         <?php endif; ?>
                     </header>
 
-                    <div class="hv-service-sketch-grid" aria-label="<?php echo esc_attr( sprintf( $is_hebrew ? 'עבודות של %s' : 'Artwork by %s', $artist['name'] ) ); ?>">
-                        <?php foreach ( $artist['projects'] as $slot_index => $project ) : ?>
-                            <?php if ( ! empty( $project['image'] ) ) : ?>
+                    <?php if ( ! empty( $artist['projects'] ) ) : ?>
+                        <div class="hv-service-sketch-grid" aria-label="<?php echo esc_attr( sprintf( $is_hebrew ? 'עבודות של %s' : 'Artwork by %s', $artist['name'] ) ); ?>">
+                            <?php foreach ( $artist['projects'] as $project ) : ?>
                                 <?php
                                 $lightbox_url = ! empty( $project['full'] ) ? $project['full'] : $project['image'];
                                 $caption_text = ! empty( $project['title'] ) ? $project['title'] : $artist['name'];
@@ -224,13 +224,9 @@ $service_artist_sections_heading = function_exists( 'handandvision_get_service_a
                                         <span class="hv-service-sketch-tile__caption"><?php echo esc_html( $project['title'] ); ?></span>
                                     <?php endif; ?>
                                 </a>
-                            <?php elseif ( ! $is_art_gallery ) : ?>
-                                <div class="hv-service-sketch-tile hv-service-sketch-tile--placeholder" aria-label="<?php echo esc_attr( sprintf( $is_hebrew ? 'מקום ליצירה %02d' : 'Artwork slot %02d', (int) $slot_index + 1 ) ); ?>">
-                                    <span><?php echo esc_html( sprintf( '%02d', (int) $slot_index + 1 ) ); ?></span>
-                                </div>
-                            <?php endif; ?>
-                        <?php endforeach; ?>
-                    </div>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
 
                     <div class="hv-service-sketch-deeper">
                         <?php $deeper_text = ! empty( $artist['deeper_text'] ) ? $artist['deeper_text'] : ( $is_hebrew ? 'להעמקה' : 'Go deeper' ); ?>
