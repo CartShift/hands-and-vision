@@ -254,19 +254,21 @@
 			const controls = homeArtists.parentElement;
 			const nextEl = controls.querySelector(".hv-home-artists__arrow--next");
 			const prevEl = controls.querySelector(".hv-home-artists__arrow--prev");
+			const slideCount = homeArtists.querySelectorAll(".swiper-slide").length;
+			const gap = parseFloat(getComputedStyle(homeArtists).getPropertyValue("--hv-home-artist-gap")) || 16;
 			initSwiper("[data-hv-home-artists]", {
 				slidesPerView: "auto",
-				spaceBetween: 16,
+				spaceBetween: gap,
+				// Leave enough slides to loop even at the widest layout.
+				loop: slideCount >= 9,
 				centerInsufficientSlides: true,
 				grabCursor: true,
-				speed: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 320,
+				longSwipesRatio: 0.35,
+				speed: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 480,
 				navigation: { nextEl, prevEl },
 				a11y: {
 					nextSlideMessage: nextEl?.getAttribute("aria-label"),
 					prevSlideMessage: prevEl?.getAttribute("aria-label")
-				},
-				breakpoints: {
-					768: { spaceBetween: 24 }
 				}
 			});
 		}

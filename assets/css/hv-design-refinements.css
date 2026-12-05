@@ -1192,6 +1192,7 @@ body.hv-hero-layout-page #primary > .hv-hero:first-child {
 }
 
 .hv-homepage .hv-artists-showcase.swiper {
+	--hv-home-artist-gap: 16px;
 	display: block;
 	overflow: hidden;
 	width: 100%;
@@ -1199,6 +1200,14 @@ body.hv-hero-layout-page #primary > .hv-hero:first-child {
 	padding-inline: 0;
 	padding-block: 8px;
 	touch-action: pan-y;
+}
+
+.hv-homepage .hv-artists-showcase.swiper-initialized {
+	overflow-x: hidden !important;
+}
+
+.hv-homepage .hv-artists-showcase.swiper-initialized .swiper-wrapper {
+	transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .hv-homepage .hv-artists-showcase:not(.swiper-initialized) {
@@ -1209,12 +1218,12 @@ body.hv-hero-layout-page #primary > .hv-hero:first-child {
 
 .hv-homepage .hv-artists-showcase:not(.swiper-initialized) .swiper-wrapper {
 	display: flex;
-	gap: 16px;
+	gap: var(--hv-home-artist-gap);
 }
 
 .hv-homepage .hv-artists-showcase .swiper-slide {
 	flex: 0 0 auto !important;
-	width: clamp(120px, 39vw, 156px) !important;
+	width: calc((100% - 3 * var(--hv-home-artist-gap)) / 3.5) !important;
 	min-width: 0;
 	scroll-snap-align: start;
 }
@@ -1222,6 +1231,14 @@ body.hv-hero-layout-page #primary > .hv-hero:first-child {
 @media (min-width: 768px) {
 	.hv-homepage .hv-artists-showcase .swiper-slide {
 		width: clamp(130px, 13vw, 170px) !important;
+	}
+}
+
+@media (width < 768px) {
+	.hv-homepage .hv-artists-showcase.swiper {
+		display: block !important;
+		padding-inline: 0 !important;
+		scroll-padding-inline: 0;
 	}
 }
 

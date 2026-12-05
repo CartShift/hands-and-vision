@@ -3903,8 +3903,11 @@ html[dir="rtl"] {
 		width: calc((94vw - 40px) / 4) !important;
 		min-width: 0 !important;
 		max-width: none !important;
-		margin: 0 !important;
 		overflow: visible !important;
+	}
+
+	.hv-artist-card:not([data-hv-home-artists] *) {
+		margin: 0 !important;
 	}
 
 	.hv-artist-card__image,

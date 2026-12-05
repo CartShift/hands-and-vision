@@ -1542,6 +1542,7 @@
 
 	const ArtistsCarouselNativeLoop = {
 		init: function () {
+			// The homepage track uses Swiper for drag and release animations.
 			const scroller = document.querySelector(".hv-artists-showcase:not([data-hv-home-artists])");
 			if (!scroller || scroller.dataset.hvArtistsNativeLoop === "ready") return;
 
