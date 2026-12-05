@@ -688,14 +688,9 @@ function handandvision_rename_home_menu_item( $items, $args ) {
     if ( isset( $args->theme_location ) && 'primary' === $args->theme_location ) {
         $is_hebrew = handandvision_is_hebrew();
         $home_title = $is_hebrew ? 'חזון' : 'HAND AND VISION';
-        $gallery_service_id = handandvision_get_art_gallery_service_id();
-        $old_gallery_path = untrailingslashit( (string) wp_parse_url( get_post_type_archive_link( 'gallery_item' ), PHP_URL_PATH ) );
         foreach ( $items as $item ) {
             if ( $item->url === home_url( '/' ) || $item->url === home_url() ) {
                 $item->title = $home_title;
-            } elseif ( $gallery_service_id && $old_gallery_path && $old_gallery_path === untrailingslashit( (string) wp_parse_url( $item->url, PHP_URL_PATH ) ) && wp_parse_url( $item->url, PHP_URL_HOST ) === wp_parse_url( home_url(), PHP_URL_HOST ) ) {
-                $item->url = get_permalink( $gallery_service_id );
-                $item->title = handandvision_get_service_display_title( $gallery_service_id, $is_hebrew );
             } elseif ( ! $is_hebrew && 'post_type' === $item->type && 'service' === $item->object ) {
                 $item->title = handandvision_get_service_display_title( (int) $item->object_id, false );
             }
@@ -704,6 +699,29 @@ function handandvision_rename_home_menu_item( $items, $args ) {
     return $items;
 }
 add_filter( 'wp_nav_menu_objects', 'handandvision_rename_home_menu_item', 10, 2 );
+
+/** Replace the archive link in the site's configured language menus. */
+function handandvision_replace_gallery_menu_item( $items ) {
+    $service_id = handandvision_get_art_gallery_service_id();
+    $archive_path = untrailingslashit( (string) wp_parse_url( get_post_type_archive_link( 'gallery_item' ), PHP_URL_PATH ) );
+    if ( ! $service_id || ! $archive_path ) {
+        return $items;
+    }
+
+    $site_host = wp_parse_url( home_url(), PHP_URL_HOST );
+    $url = get_permalink( $service_id );
+    $title = handandvision_get_service_display_title( $service_id, handandvision_is_hebrew() );
+    foreach ( $items as $item ) {
+        $host = wp_parse_url( $item->url, PHP_URL_HOST );
+        $path = untrailingslashit( (string) wp_parse_url( $item->url, PHP_URL_PATH ) );
+        if ( $archive_path === $path && ( ! $host || $site_host === $host ) ) {
+            $item->url = $url;
+            $item->title = $title;
+        }
+    }
+    return $items;
+}
+add_filter( 'wp_nav_menu_objects', 'handandvision_replace_gallery_menu_item' );
 
 /** Keep old gallery links working after the gallery moves to a service. */
 function handandvision_redirect_legacy_gallery() {
