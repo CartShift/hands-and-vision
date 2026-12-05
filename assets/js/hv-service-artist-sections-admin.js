@@ -121,31 +121,46 @@
 		}
 	});
 
-	$(document).on('dragstart', '[data-hv-drag-image]', function (event) {
-		draggedImage = $(this).closest('[data-hv-image-slot]')[0];
-		var transfer = event.originalEvent.dataTransfer;
-		transfer.setData('text/plain', this.textContent.trim());
-		transfer.effectAllowed = 'move';
-		$(draggedImage).addClass('is-dragging');
-	});
-
-	$(document).on('dragover drop', '[data-hv-image-slot].is-filled', function (event) {
-		if (!draggedImage || draggedImage === this || draggedImage.parentNode !== this.parentNode) {
+	$(document).on('pointerdown', '[data-hv-drag-image]', function (event) {
+		var pointer = event.originalEvent;
+		if (draggedImage || !pointer.isPrimary || pointer.button !== 0) {
 			return;
 		}
-		event.preventDefault();
-		event.originalEvent.dataTransfer.dropEffect = 'move';
-		$(this).addClass('is-drop-target').siblings().removeClass('is-drop-target');
-		if (event.type === 'drop') {
-			var $slot = $(draggedImage);
-			var $target = $(this);
-			moveImage($slot, $target, $slot.index() > $target.index());
-		}
+		draggedImage = {
+			slot: this.closest('[data-hv-image-slot]'),
+			pointerId: pointer.pointerId,
+			x: pointer.clientX,
+			y: pointer.clientY
+		};
+		this.setPointerCapture(pointer.pointerId);
 	});
 
-	$(document).on('dragend', '[data-hv-drag-image]', function () {
-		$(draggedImage).removeClass('is-dragging').siblings().removeClass('is-drop-target');
+	$(document).on('pointermove pointerup pointercancel lostpointercapture', '[data-hv-drag-image]', function (event) {
+		var pointer = event.originalEvent;
+		if (!draggedImage || draggedImage.pointerId !== pointer.pointerId) {
+			return;
+		}
+		var $slot = $(draggedImage.slot);
+		var moved = Math.hypot(pointer.clientX - draggedImage.x, pointer.clientY - draggedImage.y) >= 6;
+		var hit = moved ? document.elementFromPoint(pointer.clientX, pointer.clientY) : null;
+		var $target = hit ? $(hit).closest('[data-hv-image-slot].is-filled') : $();
+
+		if (!$target.length || $target[0] === $slot[0] || $target[0].parentNode !== $slot[0].parentNode) {
+			$target = $();
+		}
+
+		$slot.siblings('.is-drop-target').not($target).removeClass('is-drop-target');
+		if (event.type === 'pointermove') {
+			$slot.toggleClass('is-dragging', moved);
+			$target.addClass('is-drop-target');
+			return;
+		}
+		$slot.removeClass('is-dragging');
+		$target.removeClass('is-drop-target');
 		draggedImage = null;
+		if (event.type === 'pointerup' && $target.length) {
+			moveImage($slot, $target, $slot.index() > $target.index());
+		}
 	});
 
 	$(document).on('click', '[data-hv-select-image]', function () {

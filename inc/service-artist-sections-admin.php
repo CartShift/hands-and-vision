@@ -270,7 +270,7 @@ function handandvision_render_service_artist_image_slot( $index, $slot, $attachm
 			<?php endif; ?>
 			value="<?php echo esc_attr( $attachment_id ); ?>" data-hv-image-id>
 		<div class="hv-service-admin-image-slot__order" data-hv-image-order <?php if ( ! $attachment_id ) : ?>hidden<?php endif; ?>>
-			<span class="hv-service-admin-image-slot__handle" data-hv-drag-image draggable="true">גררי <span data-hv-image-position><?php echo esc_html( $slot + 1 ); ?></span></span>
+			<span class="hv-service-admin-image-slot__handle" data-hv-drag-image>גררי <span data-hv-image-position><?php echo esc_html( $slot + 1 ); ?></span></span>
 			<button type="button" class="button" data-hv-move-image="earlier">הקדימי</button>
 			<button type="button" class="button" data-hv-move-image="later">אחרי</button>
 		</div>

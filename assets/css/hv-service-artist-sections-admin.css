@@ -135,6 +135,7 @@
 	color: #1d2327;
 	cursor: grab;
 	padding: 4px 7px;
+	touch-action: none;
 	user-select: none;
 }
 
