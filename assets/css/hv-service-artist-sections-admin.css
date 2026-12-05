@@ -5,6 +5,34 @@
 	padding: 4px 0 10px;
 }
 
+.hv-service-admin__toolbar {
+	display: none;
+}
+
+.edit-post-meta-boxes-main .hv-service-admin__toolbar {
+	background: #fff;
+	display: flex;
+	margin-block-end: 12px;
+	padding-block: 8px;
+}
+
+.interface-interface-skeleton__content:has(> .hv-service-admin-pane--expanded .edit-post-meta-boxes-main__liner:not([hidden])) > :is(.editor-text-editor, .editor-visual-editor) {
+	display: none;
+}
+
+.edit-post-meta-boxes-main.hv-service-admin-pane--expanded:has(.edit-post-meta-boxes-main__liner:not([hidden])) {
+	flex: 1 1 0;
+	height: auto !important;
+	min-height: 0;
+}
+
+.hv-service-admin-pane--expanded .hv-service-admin__toolbar {
+	border-block-end: 1px solid #d8dedf;
+	inset-block-start: 0;
+	position: sticky;
+	z-index: 1;
+}
+
 .hv-service-admin__intro {
 	color: #475569;
 	font-size: 14px;

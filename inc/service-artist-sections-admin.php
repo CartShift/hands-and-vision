@@ -83,6 +83,9 @@ function handandvision_render_service_artist_sections_metabox( $post ) {
 
 	?>
 	<div class="hv-service-admin" dir="rtl">
+		<div class="hv-service-admin__toolbar">
+			<button type="button" class="button" aria-expanded="false" aria-controls="hv_service_artist_sections" data-hv-expand-gallery>הרחיבי את אזור התמונות</button>
+		</div>
 		<p class="hv-service-admin__intro">
 			<?php echo esc_html( $is_art_gallery ? 'בחרי אמן/ית והוסיפי תמונה אחת או כמה תמונות יחד.' : 'כאן מעלים את התמונות שמופיעות בעמוד השירות לפי הסקיצה: בוחרים אמן/ית, מוסיפים עד 6 יצירות, ואפשר להוסיף עוד סקשנים לאמנים נוספים.' ); ?>
 		</p>

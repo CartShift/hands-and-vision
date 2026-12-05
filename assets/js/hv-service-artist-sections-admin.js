@@ -72,6 +72,15 @@
 		});
 	});
 
+	$(document).on('click', '[data-hv-expand-gallery]', function () {
+		var button = this;
+		var $pane = $(button).closest('.edit-post-meta-boxes-main');
+		var expanded = !$pane.hasClass('hv-service-admin-pane--expanded');
+		$pane.toggleClass('hv-service-admin-pane--expanded', expanded);
+		$(button).attr('aria-expanded', String(expanded)).text(expanded ? 'חזרי לעורך השירות' : 'הרחיבי את אזור התמונות');
+		button.scrollIntoView({ block: 'nearest' });
+	});
+
 	$(document).on('click', '[data-hv-add-artist-section]', function () {
 		var $wrap = $('[data-hv-service-artist-sections]');
 		var template = $('#hv-service-artist-section-template').html();
