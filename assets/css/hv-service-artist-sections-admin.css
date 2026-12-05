@@ -72,6 +72,32 @@
 	max-width: 880px;
 }
 
+.hv-service-admin-layout {
+	margin-block-end: 12px;
+}
+
+.hv-service-admin-artworks[data-hv-preview] {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.hv-service-admin-artworks[data-hv-preview="mobile"] {
+	gap: 6px;
+	max-width: 390px;
+}
+
+.hv-service-admin-artworks[data-hv-preview="mobile"] .hv-service-admin-image-slot {
+	min-height: 0;
+	padding: 5px;
+}
+
+.hv-service-admin-artworks[data-hv-preview] .hv-service-admin-image-slot__preview {
+	aspect-ratio: 4 / 5;
+}
+
+.hv-service-admin-artworks[data-hv-preview="mobile"] .hv-service-admin-image-slot__preview {
+	aspect-ratio: 4 / 5.35;
+}
+
 .hv-service-admin-image-slot {
 	background: #f3f1eb;
 	border: 1px dashed #aeb9bd;
@@ -82,6 +108,38 @@
 .hv-service-admin-image-slot.is-filled {
 	background: #fff;
 	border-style: solid;
+}
+
+.hv-service-admin-image-slot.is-dragging {
+	opacity: 0.55;
+}
+
+.hv-service-admin-image-slot.is-drop-target {
+	outline: 2px solid #2271b1;
+}
+
+.hv-service-admin-image-slot__order {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin-block-end: 8px;
+}
+
+.hv-service-admin-image-slot__order[hidden] {
+	display: none;
+}
+
+.hv-service-admin-image-slot__handle {
+	background: #f0f6fc;
+	color: #1d2327;
+	cursor: grab;
+	padding: 4px 7px;
+	user-select: none;
+}
+
+.hv-service-admin-image-slot__order [aria-disabled="true"] {
+	opacity: 0.55;
 }
 
 .hv-service-admin-image-slot__preview {
@@ -105,6 +163,7 @@
 .hv-service-admin-image-slot__actions {
 	align-items: center;
 	display: flex;
+	flex-wrap: wrap;
 	gap: 10px;
 	justify-content: center;
 }

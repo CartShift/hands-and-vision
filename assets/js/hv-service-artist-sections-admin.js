@@ -1,5 +1,6 @@
 (function ($) {
 	'use strict';
+	var draggedImage = null;
 
 	function renumberSections($wrap) {
 		$wrap.find('[data-hv-artist-section]').each(function (sectionIndex) {
@@ -21,16 +22,55 @@
 		var preview = attachment.sizes && attachment.sizes.medium ? attachment.sizes.medium.url : attachment.url;
 		$slot.addClass('is-filled');
 		$slot.find('[data-hv-image-id]').val(attachment.id);
-		$slot.find('[data-hv-image-preview]').empty().append($('<img>', { src: preview, alt: '', loading: 'lazy' }));
+		$slot.find('[data-hv-image-preview]').empty().append($('<img>', { src: preview, alt: '', loading: 'lazy', draggable: 'false' }));
 		$slot.find('[data-hv-remove-image]').prop('disabled', false);
 	}
 
 	function syncGalleryImages($section) {
-		var ids = $section.find('[data-hv-image-id]').map(function () {
-			return this.value;
-		}).get();
-		$section.find('[data-hv-gallery-image-ids]').val(ids.join(','));
+		var ids = [];
+		var $slots = $section.find('[data-hv-image-slot]');
+		var total = $slots.filter('.is-filled').length;
+
+		$slots.each(function (index) {
+			var $slot = $(this);
+			var $input = $slot.find('[data-hv-image-id]');
+			var id = Number($input.val());
+			if ($input[0].name) {
+				$input[0].name = $input[0].name.replace(/\[artwork_ids\]\[\d+\]$/, '[artwork_ids][' + index + ']');
+			}
+			$slot.find('[data-hv-image-order]').prop('hidden', !id);
+			if (!id) {
+				$slot.find('[data-hv-image-preview] span').text('תמונה ' + String(index + 1).padStart(2, '0'));
+				return;
+			}
+			ids.push(id);
+			$slot.find('[data-hv-image-position]').text(ids.length);
+			$slot.find('[data-hv-move-image="earlier"]').attr('aria-disabled', String(ids.length === 1));
+			$slot.find('[data-hv-move-image="later"]').attr('aria-disabled', String(ids.length === total));
+		});
+		var $galleryIds = $section.find('[data-hv-gallery-image-ids]');
+		var order = ids.join(',');
+		if ($galleryIds.length && $galleryIds.val() !== order) {
+			$galleryIds.val(order).trigger('change');
+		}
 	}
+
+	function moveImage($slot, $target, earlier) {
+		if (earlier) {
+			$slot.insertBefore($target);
+		} else {
+			$slot.insertAfter($target);
+		}
+		var $section = $slot.closest('[data-hv-artist-section]');
+		syncGalleryImages($section);
+		$section.find('[data-hv-gallery-status]').text('התמונה הועברה למיקום ' + $slot.find('[data-hv-image-position]').text());
+	}
+
+	$(function () {
+		$('[data-hv-artist-section]').each(function () {
+			syncGalleryImages($(this));
+		});
+	});
 
 	$(document).on('click', '[data-hv-add-artist-section]', function () {
 		var $wrap = $('[data-hv-service-artist-sections]');
@@ -65,6 +105,47 @@
 		}
 
 		renumberSections($wrap);
+	});
+
+	$(document).on('change', '[data-hv-gallery-preview]', function () {
+		$(this).closest('[data-hv-artist-section]').find('[data-hv-artworks]').attr('data-hv-preview', this.value);
+	});
+
+	$(document).on('click', '[data-hv-move-image]', function () {
+		var $slot = $(this).closest('[data-hv-image-slot]');
+		var earlier = this.dataset.hvMoveImage === 'earlier';
+		var $target = earlier ? $slot.prevAll('.is-filled').first() : $slot.nextAll('.is-filled').first();
+		if ($target.length) {
+			moveImage($slot, $target, earlier);
+			this.focus();
+		}
+	});
+
+	$(document).on('dragstart', '[data-hv-drag-image]', function (event) {
+		draggedImage = $(this).closest('[data-hv-image-slot]')[0];
+		var transfer = event.originalEvent.dataTransfer;
+		transfer.setData('text/plain', this.textContent.trim());
+		transfer.effectAllowed = 'move';
+		$(draggedImage).addClass('is-dragging');
+	});
+
+	$(document).on('dragover drop', '[data-hv-image-slot].is-filled', function (event) {
+		if (!draggedImage || draggedImage === this || draggedImage.parentNode !== this.parentNode) {
+			return;
+		}
+		event.preventDefault();
+		event.originalEvent.dataTransfer.dropEffect = 'move';
+		$(this).addClass('is-drop-target').siblings().removeClass('is-drop-target');
+		if (event.type === 'drop') {
+			var $slot = $(draggedImage);
+			var $target = $(this);
+			moveImage($slot, $target, $slot.index() > $target.index());
+		}
+	});
+
+	$(document).on('dragend', '[data-hv-drag-image]', function () {
+		$(draggedImage).removeClass('is-dragging').siblings().removeClass('is-drop-target');
+		draggedImage = null;
 	});
 
 	$(document).on('click', '[data-hv-select-image]', function () {
@@ -105,13 +186,7 @@
 					return;
 				}
 
-				var $slot = $('<div class="hv-service-admin-image-slot" data-hv-image-slot>' +
-					'<input type="hidden" data-hv-image-id>' +
-					'<div class="hv-service-admin-image-slot__preview" data-hv-image-preview></div>' +
-					'<div class="hv-service-admin-image-slot__actions">' +
-					'<button type="button" class="button" data-hv-select-image>בחרי תמונה</button>' +
-					'<button type="button" class="button-link-delete" data-hv-remove-image>הסירי</button>' +
-					'</div></div>');
+				var $slot = $(document.getElementById('hv-service-image-template').content.firstElementChild.cloneNode(true));
 				setImage($slot, attachment);
 				$grid.append($slot);
 				ids.add(id);
@@ -133,5 +208,6 @@
 			return;
 		}
 		emptyPreview($slot);
+		syncGalleryImages($section);
 	});
 })(jQuery);

@@ -44,7 +44,7 @@ function handandvision_enqueue_service_artist_sections_admin_assets( $hook_suffi
 		'hv-service-artist-sections-admin',
 		get_stylesheet_directory_uri() . '/assets/css/hv-service-artist-sections-admin.css',
 		array(),
-		wp_get_theme()->get( 'Version' )
+		(string) filemtime( get_stylesheet_directory() . '/assets/css/hv-service-artist-sections-admin.css' )
 	);
 	wp_enqueue_script(
 		'hv-service-artist-sections-admin',
@@ -102,6 +102,11 @@ function handandvision_render_service_artist_sections_metabox( $post ) {
 		<script type="text/template" id="hv-service-artist-section-template">
 			<?php handandvision_render_service_artist_section_row( '__index__', array(), $artists, $is_art_gallery ); ?>
 		</script>
+		<?php if ( $is_art_gallery ) : ?>
+			<template id="hv-service-image-template">
+				<?php handandvision_render_service_artist_image_slot( '', 0, 0, true ); ?>
+			</template>
+		<?php endif; ?>
 	</div>
 	<?php
 }
@@ -217,33 +222,20 @@ function handandvision_render_service_artist_section_row( $index, $section, $art
 			<p><button type="button" class="button" data-hv-add-gallery-images>הוסיפי תמונות</button></p>
 			<input type="hidden" name="hv_service_artist_sections[<?php echo esc_attr( $index ); ?>][gallery_artwork_ids]" value="<?php echo esc_attr( implode( ',', $artwork_ids ) ); ?>" data-hv-gallery-image-ids>
 		<?php endif; ?>
-		<div class="hv-service-admin-artworks" role="group" aria-label="תמונות לעבודות של האמן" data-hv-artworks>
+		<div class="hv-service-admin-layout">
+			<p>גררי תמונה או השתמשי בכפתורי הקדימי ואחרי. הסדר נקרא מימין לשמאל, שלוש תמונות בשורה.</p>
+			<label>
+				תצוגה מקדימה
+				<select data-hv-gallery-preview>
+					<option value="desktop">מחשב</option>
+					<option value="mobile">נייד</option>
+				</select>
+			</label>
+		</div>
+		<p class="screen-reader-text" role="status" data-hv-gallery-status></p>
+		<div class="hv-service-admin-artworks" role="group" aria-label="תמונות לעבודות של האמן" data-hv-artworks data-hv-preview="desktop">
 			<?php foreach ( $is_art_gallery ? $artwork_ids : array_pad( array_slice( $artwork_ids, 0, 6 ), 6, 0 ) as $slot => $attachment_id ) : ?>
-				<?php
-				$attachment_id = (int) $attachment_id;
-				$image_url     = $attachment_id ? wp_get_attachment_image_url( $attachment_id, 'medium' ) : '';
-				?>
-				<div class="hv-service-admin-image-slot <?php echo $image_url ? 'is-filled' : ''; ?>" data-hv-image-slot>
-					<input
-						type="hidden"
-						<?php if ( ! $is_art_gallery ) : ?>
-							name="hv_service_artist_sections[<?php echo esc_attr( $index ); ?>][artwork_ids][<?php echo esc_attr( $slot ); ?>]"
-						<?php endif; ?>
-						value="<?php echo esc_attr( $attachment_id ); ?>"
-						data-hv-image-id
-					>
-					<div class="hv-service-admin-image-slot__preview" data-hv-image-preview>
-						<?php if ( $image_url ) : ?>
-							<img src="<?php echo esc_url( $image_url ); ?>" alt="" loading="lazy">
-						<?php else : ?>
-							<span>תמונה <?php echo esc_html( sprintf( '%02d', $slot + 1 ) ); ?></span>
-						<?php endif; ?>
-					</div>
-					<div class="hv-service-admin-image-slot__actions">
-						<button type="button" class="button" data-hv-select-image>בחרי תמונה</button>
-						<button type="button" class="button-link-delete" data-hv-remove-image <?php disabled( ! $is_art_gallery && ! $image_url ); ?>>הסירי</button>
-					</div>
-				</div>
+				<?php handandvision_render_service_artist_image_slot( $index, $slot, (int) $attachment_id, $is_art_gallery ); ?>
 			<?php endforeach; ?>
 		</div>
 
@@ -256,6 +248,43 @@ function handandvision_render_service_artist_section_row( $index, $section, $art
 				placeholder="Go deeper"
 			>
 		</label>
+	</div>
+	<?php
+}
+
+/**
+ * Render one sortable artwork or empty slot in the service editor.
+ *
+ * @param int|string $index Section index.
+ * @param int        $slot Slot index.
+ * @param int        $attachment_id Attachment ID.
+ * @param bool       $is_art_gallery Whether this section belongs to the Art Gallery.
+ */
+function handandvision_render_service_artist_image_slot( $index, $slot, $attachment_id, $is_art_gallery ) {
+	$image_url = $attachment_id ? wp_get_attachment_image_url( $attachment_id, 'medium' ) : '';
+	?>
+	<div class="hv-service-admin-image-slot <?php echo $attachment_id ? 'is-filled' : ''; ?>" data-hv-image-slot>
+		<input type="hidden"
+			<?php if ( ! $is_art_gallery ) : ?>
+				name="hv_service_artist_sections[<?php echo esc_attr( $index ); ?>][artwork_ids][<?php echo esc_attr( $slot ); ?>]"
+			<?php endif; ?>
+			value="<?php echo esc_attr( $attachment_id ); ?>" data-hv-image-id>
+		<div class="hv-service-admin-image-slot__order" data-hv-image-order <?php if ( ! $attachment_id ) : ?>hidden<?php endif; ?>>
+			<span class="hv-service-admin-image-slot__handle" data-hv-drag-image draggable="true">גררי <span data-hv-image-position><?php echo esc_html( $slot + 1 ); ?></span></span>
+			<button type="button" class="button" data-hv-move-image="earlier">הקדימי</button>
+			<button type="button" class="button" data-hv-move-image="later">אחרי</button>
+		</div>
+		<div class="hv-service-admin-image-slot__preview" data-hv-image-preview>
+			<?php if ( $image_url ) : ?>
+				<img src="<?php echo esc_url( $image_url ); ?>" alt="" loading="lazy" draggable="false">
+			<?php else : ?>
+				<span>תמונה <?php echo esc_html( sprintf( '%02d', $slot + 1 ) ); ?></span>
+			<?php endif; ?>
+		</div>
+		<div class="hv-service-admin-image-slot__actions">
+			<button type="button" class="button" data-hv-select-image>בחרי תמונה</button>
+			<button type="button" class="button-link-delete" data-hv-remove-image <?php disabled( ! $attachment_id ); ?>>הסירי</button>
+		</div>
 	</div>
 	<?php
 }
