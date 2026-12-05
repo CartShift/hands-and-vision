@@ -20,9 +20,14 @@
 
 	function setImage($slot, attachment) {
 		var preview = attachment.sizes && attachment.sizes.medium ? attachment.sizes.medium.url : attachment.url;
+		var image = document.createElement('img');
+		image.alt = '';
+		image.loading = 'lazy';
+		image.draggable = false;
+		image.src = preview;
 		$slot.addClass('is-filled');
 		$slot.find('[data-hv-image-id]').val(attachment.id);
-		$slot.find('[data-hv-image-preview]').empty().append($('<img>', { src: preview, alt: '', loading: 'lazy', draggable: 'false' }));
+		$slot.find('[data-hv-image-preview]').empty().append(image);
 		$slot.find('[data-hv-remove-image]').prop('disabled', false);
 	}
 
