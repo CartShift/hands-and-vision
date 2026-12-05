@@ -426,6 +426,7 @@ function handandvision_get_service_artist_project_groups( $service_id, $related_
  * @return array
  */
 function handandvision_get_service_artist_showcase( $service_id ) {
+	$is_art_gallery = 'art-gallery' === get_post_field( 'post_name', $service_id );
 	$configured_sections = handandvision_get_service_artist_sections_meta( $service_id );
 	if ( empty( $configured_sections ) ) {
 		$configured_sections = function_exists( 'get_field' ) ? get_field( 'service_artist_sections', $service_id ) : array();
@@ -469,7 +470,7 @@ function handandvision_get_service_artist_showcase( $service_id ) {
 		}
 		$projects = array();
 
-		foreach ( array_slice( $artworks, 0, 6 ) as $image ) {
+		foreach ( $is_art_gallery ? $artworks : array_slice( $artworks, 0, 6 ) as $image ) {
 			if ( ! is_array( $image ) || empty( $image['url'] ) ) {
 				continue;
 			}
@@ -489,11 +490,11 @@ function handandvision_get_service_artist_showcase( $service_id ) {
 			'link'        => get_permalink( $artist_id ),
 			'portrait'    => handandvision_get_service_artist_portrait_url( $artist_id ),
 			'deeper_text' => handandvision_strip_dashes_from_copy( (string) ( $section['deeper_text'] ?? '' ) ),
-			'projects'    => array_pad( array_slice( $projects, 0, 6 ), 6, array() ),
+			'projects'    => $is_art_gallery ? $projects : array_pad( $projects, 6, array() ),
 		);
 	}
 
-	if ( ! empty( $showcase ) || 'art-gallery' === get_post_field( 'post_name', $service_id ) ) {
+	if ( ! empty( $showcase ) || $is_art_gallery ) {
 		return $showcase;
 	}
 
