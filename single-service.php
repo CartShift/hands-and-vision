@@ -23,6 +23,7 @@ get_header();
 while ( have_posts() ) : the_post();
 
 $service_id = get_the_ID();
+$is_art_gallery = 'art-gallery' === get_post_field( 'post_name', $service_id );
 $is_hebrew = function_exists( 'handandvision_is_hebrew' ) ? handandvision_is_hebrew() : false;
 $service_title = handandvision_get_service_display_title( $service_id, $is_hebrew );
 
@@ -33,6 +34,8 @@ if ( is_array( $hero_image ) && isset( $hero_image['url'] ) ) {
     $hero_url = $hero_image['url'];
 } elseif ( has_post_thumbnail() ) {
     $hero_url = get_the_post_thumbnail_url( $service_id, 'full' );
+} elseif ( $is_art_gallery ) {
+    $hero_url = handandvision_get_artist_service_cover( $service_id );
 }
 
 $short_desc = function_exists( 'get_field' ) ? get_field( 'service_short_description', $service_id ) : '';
@@ -208,7 +211,7 @@ $service_artist_sections_heading = function_exists( 'handandvision_get_service_a
                         <?php endif; ?>
                     </header>
 
-                    <div class="hv-service-sketch-grid" aria-label="<?php echo esc_attr( sprintf( $is_hebrew ? 'שישה מקומות לעבודות של %s' : 'Six artwork slots for %s', $artist['name'] ) ); ?>">
+                    <div class="hv-service-sketch-grid" aria-label="<?php echo esc_attr( sprintf( $is_hebrew ? 'עבודות של %s' : 'Artwork by %s', $artist['name'] ) ); ?>">
                         <?php foreach ( $artist['projects'] as $slot_index => $project ) : ?>
                             <?php if ( ! empty( $project['image'] ) ) : ?>
                                 <?php
@@ -221,7 +224,7 @@ $service_artist_sections_heading = function_exists( 'handandvision_get_service_a
                                         <span class="hv-service-sketch-tile__caption"><?php echo esc_html( $project['title'] ); ?></span>
                                     <?php endif; ?>
                                 </a>
-                            <?php else : ?>
+                            <?php elseif ( ! $is_art_gallery ) : ?>
                                 <div class="hv-service-sketch-tile hv-service-sketch-tile--placeholder" aria-label="<?php echo esc_attr( sprintf( $is_hebrew ? 'מקום ליצירה %02d' : 'Artwork slot %02d', (int) $slot_index + 1 ) ); ?>">
                                     <span><?php echo esc_html( sprintf( '%02d', (int) $slot_index + 1 ) ); ?></span>
                                 </div>

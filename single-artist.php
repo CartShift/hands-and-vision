@@ -83,7 +83,8 @@ $artist_gallery_items = handandvision_get_artist_gallery_items( $artist_id );
 $projects_count       = is_array( $artist_gallery_items ) ? count( $artist_gallery_items ) : 0;
 $artist_services      = handandvision_get_artist_services( $artist_id );
 $is_kojo              = handandvision_is_kojo_artist( $artist_id );
-$show_service_gallery = (bool) get_field( 'field_artist_service_gallery', $artist_id );
+$show_service_gallery = ! in_array( 'art-gallery', wp_list_pluck( $artist_services, 'post_name' ), true )
+    && (bool) get_field( 'field_artist_service_gallery', $artist_id );
 
 $archive_url     = get_post_type_archive_link( 'artist' );
 $initial_letter  = function_exists( 'mb_substr' ) ? mb_substr( $artist_name, 0, 1, 'UTF-8' ) : substr( $artist_name, 0, 1 );

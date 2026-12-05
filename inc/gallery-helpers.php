@@ -10,6 +10,23 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 function handandvision_get_home_gallery_images( $front_page_id = 0 ) {
+	$art_gallery_id = handandvision_get_art_gallery_service_id();
+	if ( $art_gallery_id ) {
+		$items = array();
+		foreach ( handandvision_get_service_artist_showcase( $art_gallery_id ) as $artist ) {
+			foreach ( $artist['projects'] as $project ) {
+				if ( ! empty( $project['full'] ) ) {
+					$items[ $project['full'] ] = array(
+						'url'     => $project['full'],
+						'title'   => $project['title'],
+						'caption' => $artist['name'],
+					);
+				}
+			}
+		}
+		return array_slice( array_values( $items ), 0, 12 );
+	}
+
 	$front_page_id = $front_page_id ?: (int) get_option( 'page_on_front' ) ?: get_the_ID();
 	$out = array();
 

@@ -51,6 +51,9 @@ get_template_part( 'template-parts/hero/page-hero', null, array(
                 // Safely get ACF fields
                 $service_image = function_exists( 'get_field' ) ? get_field( 'service_hero_image', $service->ID ) : false;
                 $image_url = ( is_array( $service_image ) && isset( $service_image['url'] ) ) ? $service_image['url'] : get_the_post_thumbnail_url( $service->ID, 'large' );
+                if ( ! $image_url && 'art-gallery' === $service->post_name ) {
+                    $image_url = handandvision_get_artist_service_cover( $service->ID );
+                }
 
                 $short_desc_acf = function_exists( 'get_field' ) ? get_field( 'service_short_description', $service->ID ) : '';
                 $short_desc = $short_desc_acf ?: wp_trim_words( $service->post_content, 25 );

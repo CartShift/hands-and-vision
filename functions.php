@@ -621,7 +621,7 @@ function handandvision_default_menu() {
         <?php endif; ?>
         <li><a href="<?php echo esc_url( get_post_type_archive_link( 'service' ) ); ?>"><?php echo esc_html( $is_hebrew ? 'שירותים' : 'SERVICES' ); ?></a></li>
         <li><a href="<?php echo esc_url( get_post_type_archive_link( 'artist' ) ); ?>"><?php echo esc_html( $is_hebrew ? 'אמנים' : 'ARTISTS' ); ?></a></li>
-        <li><a href="<?php echo esc_url( get_post_type_archive_link( 'gallery_item' ) ); ?>"><?php echo esc_html( $is_hebrew ? 'גלריה' : 'GALLERY' ); ?></a></li>
+        <li><a href="<?php echo esc_url( handandvision_get_gallery_navigation_url() ); ?>"><?php echo esc_html( $is_hebrew ? 'גלריית אמנות' : 'ART GALLERY' ); ?></a></li>
         <li><a href="<?php echo esc_url( handandvision_get_contact_url() ); ?>"><?php echo esc_html( $is_hebrew ? 'צור קשר' : 'CONTACT' ); ?></a></li>
     </ul>
     <?php
@@ -688,9 +688,14 @@ function handandvision_rename_home_menu_item( $items, $args ) {
     if ( isset( $args->theme_location ) && 'primary' === $args->theme_location ) {
         $is_hebrew = handandvision_is_hebrew();
         $home_title = $is_hebrew ? 'חזון' : 'HAND AND VISION';
+        $gallery_service_id = handandvision_get_art_gallery_service_id();
+        $old_gallery_path = untrailingslashit( (string) wp_parse_url( get_post_type_archive_link( 'gallery_item' ), PHP_URL_PATH ) );
         foreach ( $items as $item ) {
             if ( $item->url === home_url( '/' ) || $item->url === home_url() ) {
                 $item->title = $home_title;
+            } elseif ( $gallery_service_id && $old_gallery_path && $old_gallery_path === untrailingslashit( (string) wp_parse_url( $item->url, PHP_URL_PATH ) ) && wp_parse_url( $item->url, PHP_URL_HOST ) === wp_parse_url( home_url(), PHP_URL_HOST ) ) {
+                $item->url = get_permalink( $gallery_service_id );
+                $item->title = handandvision_get_service_display_title( $gallery_service_id, $is_hebrew );
             } elseif ( ! $is_hebrew && 'post_type' === $item->type && 'service' === $item->object ) {
                 $item->title = handandvision_get_service_display_title( (int) $item->object_id, false );
             }
@@ -699,6 +704,27 @@ function handandvision_rename_home_menu_item( $items, $args ) {
     return $items;
 }
 add_filter( 'wp_nav_menu_objects', 'handandvision_rename_home_menu_item', 10, 2 );
+
+/** Keep old gallery links working after the gallery moves to a service. */
+function handandvision_redirect_legacy_gallery() {
+    if ( ! is_post_type_archive( 'gallery_item' ) && ! is_singular( 'gallery_item' ) && ! is_page( 'gallery' ) ) {
+        return;
+    }
+
+    $service_id = handandvision_get_art_gallery_service_id();
+    if ( ! $service_id ) {
+        return;
+    }
+
+    $url = get_permalink( $service_id );
+    if ( isset( $_GET['lang'] ) ) {
+        $url = add_query_arg( 'lang', handandvision_get_current_language(), $url );
+    }
+    if ( wp_safe_redirect( $url, 301 ) ) {
+        exit;
+    }
+}
+add_action( 'template_redirect', 'handandvision_redirect_legacy_gallery' );
 
 /**
  * Generate custom footer

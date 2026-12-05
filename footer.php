@@ -60,7 +60,7 @@ $current_year = wp_date( 'Y' );
                     <li><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo esc_html( handandvision_is_hebrew() ? 'דף הבית' : 'Home' ); ?></a></li>
                     <li><a href="<?php echo esc_url( get_post_type_archive_link( 'service' ) ); ?>"><?php echo esc_html( handandvision_is_hebrew() ? 'שירותים' : 'Services' ); ?></a></li>
                     <li><a href="<?php echo esc_url( get_post_type_archive_link( 'artist' ) ); ?>"><?php echo esc_html( handandvision_is_hebrew() ? 'אמנים' : 'Artists' ); ?></a></li>
-                    <li><a href="<?php echo esc_url( get_post_type_archive_link( 'gallery_item' ) ); ?>"><?php echo esc_html( handandvision_is_hebrew() ? 'גלריה' : 'Gallery' ); ?></a></li>
+                    <li><a href="<?php echo esc_url( handandvision_get_gallery_navigation_url() ); ?>"><?php echo esc_html( handandvision_is_hebrew() ? 'גלריית אמנות' : 'Art Gallery' ); ?></a></li>
                     <?php if ( class_exists( 'WooCommerce' ) ) : ?>
                         <li><a href="<?php echo esc_url( get_permalink( wc_get_page_id( 'shop' ) ) ); ?>"><?php echo esc_html( handandvision_is_hebrew() ? 'חנות' : 'Shop' ); ?></a></li>
                     <?php endif; ?>

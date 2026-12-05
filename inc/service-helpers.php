@@ -79,6 +79,10 @@ function handandvision_is_kojo_artist( $artist_id ) {
 function handandvision_get_service_category( $service_id ) {
     $slug = get_post_field( 'post_name', $service_id );
 
+    if ( 'art-gallery' === $slug ) {
+        return 'art-gallery';
+    }
+
     if ( 'live-art' === $slug || handandvision_is_live_event_art_service( $service_id ) ) {
         return 'live';
     }
@@ -110,6 +114,7 @@ function handandvision_get_service_display_title( $service_id, $is_hebrew ) {
         'digital'    => 'Digital Art & Branding',
         'immersive' => 'Immersive Art',
         'industrial' => 'Industrial Art Objects',
+        'art-gallery' => 'Art Gallery',
     );
     $category = handandvision_get_service_category( $service_id );
     if ( ! $category && function_exists( 'pll_get_post' ) ) {
@@ -139,7 +144,7 @@ function handandvision_get_kojo_default_services() {
         'has_password'   => false,
     ) );
 
-    $selection = array_fill_keys( array( 'live', 'deco', 'digital', 'immersive', 'industrial' ), 0 );
+    $selection = array_fill_keys( array( 'live', 'deco', 'digital', 'immersive', 'industrial', 'art-gallery' ), 0 );
     foreach ( $services as $service_id ) {
         $category = handandvision_get_service_category( $service_id );
         if ( isset( $selection[ $category ] ) && ! $selection[ $category ] ) {
@@ -148,6 +153,17 @@ function handandvision_get_kojo_default_services() {
     }
 
     return array_values( array_filter( $selection ) );
+}
+
+/** Find the published service that replaces the public gallery. */
+function handandvision_get_art_gallery_service_id() {
+    $service = get_page_by_path( 'art-gallery', OBJECT, 'service' );
+    return $service && 'publish' === $service->post_status && ! $service->post_password ? $service->ID : 0;
+}
+
+function handandvision_get_gallery_navigation_url() {
+    $service_id = handandvision_get_art_gallery_service_id();
+    return $service_id ? get_permalink( $service_id ) : get_post_type_archive_link( 'gallery_item' );
 }
 
 /**
@@ -279,7 +295,8 @@ function handandvision_is_spatial_art_service( $service_id ) {
  * @return bool
  */
 function handandvision_service_uses_artist_sections( $service_id ) {
-	return handandvision_is_digital_art_service( $service_id )
+	return 'art-gallery' === get_post_field( 'post_name', $service_id )
+		|| handandvision_is_digital_art_service( $service_id )
 		|| handandvision_is_live_event_art_service( $service_id )
 		|| handandvision_is_spatial_art_service( $service_id )
 		|| handandvision_is_decorative_event_objects_service( $service_id )
@@ -476,7 +493,7 @@ function handandvision_get_service_artist_showcase( $service_id ) {
 		);
 	}
 
-	if ( ! empty( $showcase ) ) {
+	if ( ! empty( $showcase ) || 'art-gallery' === get_post_field( 'post_name', $service_id ) ) {
 		return $showcase;
 	}
 

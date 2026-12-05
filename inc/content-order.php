@@ -304,6 +304,12 @@ function handandvision_get_service_carousel_image_ids( $service_id ) {
 		}
 	}
 
+	if ( 'art-gallery' === get_post_field( 'post_name', $service_id ) ) {
+		foreach ( handandvision_get_service_artist_sections_meta( $service_id ) as $section ) {
+			$ids = array_merge( $ids, wp_parse_id_list( $section['artwork_ids'] ?? array() ) );
+		}
+	}
+
 	$ids = array_values( array_unique( array_filter( $ids ) ) );
 	return handandvision_filter_excluded_media_ids( $ids );
 }

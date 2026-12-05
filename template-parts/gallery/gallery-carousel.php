@@ -9,7 +9,6 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	return;
 }
-$args = get_query_var( 'args', array() );
 $items = isset( $args['items'] ) && is_array( $args['items'] ) ? $args['items'] : ( function_exists( 'handandvision_get_home_gallery_images' ) ? handandvision_get_home_gallery_images( (int) get_option( 'page_on_front' ) ?: get_the_ID() ) : array() );
 
 if ( empty( $items ) ) {
@@ -22,7 +21,7 @@ if ( empty( $items ) ) {
 			<span class="hv-home-section-header__eyebrow hv-home-section-header__eyebrow--light">
 				<span class="hv-home-section-header__label"><?php echo esc_html( handandvision_is_hebrew() ? 'מהאוסף' : 'From the Collection' ); ?></span>
 			</span>
-			<h2 id="gallery-heading" class="hv-headline-2 hv-text-white"><?php echo esc_html( handandvision_is_hebrew() ? 'הגלריה' : 'Gallery' ); ?></h2>
+			<h2 id="gallery-heading" class="hv-headline-2 hv-text-white"><?php echo esc_html( handandvision_is_hebrew() ? 'גלריית אמנות' : 'Art Gallery' ); ?></h2>
 		</header>
 	</div>
 
@@ -67,6 +66,6 @@ if ( empty( $items ) ) {
 	</div>
 
 	<div class="hv-container hv-text-center hv-mt-12">
-		<a href="<?php echo esc_url( get_post_type_archive_link( 'gallery_item' ) ); ?>" class="hv-btn hv-btn--outline-light"><?php echo esc_html( handandvision_is_hebrew() ? 'לגלריה המלאה' : 'Full Gallery' ); ?></a>
+		<a href="<?php echo esc_url( handandvision_get_gallery_navigation_url() ); ?>" class="hv-btn hv-btn--outline-light"><?php echo esc_html( handandvision_is_hebrew() ? 'לגלריה המלאה' : 'Full Gallery' ); ?></a>
 	</div>
 </section>
