@@ -140,6 +140,15 @@ function handandvision_register_acf_artist_fields() {
                 'instructions' => 'תמונת דיוקן מרובעת. מומלץ: 600x600 פיקסלים או יותר.',
             ),
             array(
+                'key' => 'field_artist_logo',
+                'label' => 'לוגו האמן',
+                'name' => 'artist_logo',
+                'type' => 'image',
+                'return_format' => 'id',
+                'preview_size' => 'medium',
+                'instructions' => 'הלוגו יוצג בקטן ובמרכז מתחת לשם האמן. מומלץ לבחור תמונה עם רקע שקוף.',
+            ),
+            array(
                 'key' => 'field_artist_video',
                 'label' => 'וידאו דיוקן (אופציונלי)',
                 'name' => 'artist_video',

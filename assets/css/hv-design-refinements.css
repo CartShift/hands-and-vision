@@ -1740,6 +1740,22 @@ html[dir="rtl"] .hv-gallery-carousel__btn svg {
 	text-shadow: 0 2px 40px rgba(0, 0, 0, 0.25);
 }
 
+.hv-artist-cinema-hero__logo {
+	align-self: center;
+	inline-size: auto;
+	block-size: auto;
+	max-inline-size: clamp(96px, 13.2vw, 154px);
+	max-block-size: clamp(46px, 6.6vw, 72px);
+	object-fit: contain;
+}
+
+@media (width > 768px) {
+	.hv-artist-cinema-hero__logo {
+		max-inline-size: clamp(120px, 16.5vw, 192px);
+		max-block-size: clamp(57px, 8.25vw, 90px);
+	}
+}
+
 .hv-artist-cinema-hero__tagline {
 	margin: 0;
 	max-width: 56ch;
