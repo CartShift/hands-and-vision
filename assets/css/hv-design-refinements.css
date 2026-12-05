@@ -2295,6 +2295,72 @@ html[dir="rtl"] .hv-gallery-carousel__btn svg {
 }
 
 /* Responsive ----------------------------------------------- */
+@media (min-width: 1024px) {
+	.hv-artist-cinema-hero--split {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-template-areas: "identity media";
+		min-height: clamp(520px, calc(100svh - var(--hv-header-height, 80px)), 820px);
+		margin-block-start: 0;
+		background: linear-gradient(140deg, var(--hv-petrol), #182d3a);
+	}
+
+	.hv-artist-cinema-hero--split:dir(rtl) {
+		grid-template-areas: "media identity";
+	}
+
+	.hv-artist-cinema-hero--split .hv-artist-cinema-hero__inner {
+		grid-area: identity;
+		min-height: 0;
+		padding: clamp(24px, 4vw, 56px);
+	}
+
+	.hv-artist-cinema-hero--split .hv-artist-cinema-hero__media {
+		grid-area: media;
+		position: relative;
+		inset: auto;
+		background: var(--hv-warm-cream);
+	}
+
+	.hv-artist-cinema-hero--split .hv-artist-cinema-hero__visual,
+	.hv-artist-cinema-hero--split:hover .hv-artist-cinema-hero__visual {
+		position: absolute;
+		inset: 0;
+		object-fit: contain;
+		object-position: center;
+		transform: none;
+		transition: none;
+	}
+
+	.hv-artist-cinema-hero--split .hv-artist-cinema-hero__scrim {
+		display: none;
+	}
+
+	.hv-artist-cinema-hero--split .hv-artist-cinema-hero__caption {
+		grid-row: 2;
+		align-self: center;
+		text-align: center;
+	}
+
+	.hv-artist-cinema-hero--split .hv-artist-cinema-hero__name {
+		font-size: clamp(2.5rem, 5.3vw, 5.75rem);
+	}
+
+	.hv-artist-cinema-hero--split .hv-artist-cinema-hero__tagline {
+		align-self: center;
+	}
+
+	.hv-artist-cinema-hero--split .hv-artist-cinema-hero__meta {
+		justify-content: center;
+	}
+
+	.hv-artist-cinema-hero--split .hv-artist-cinema-hero__scroll {
+		grid-row: 3;
+		position: static;
+		justify-self: center;
+	}
+}
+
 @media (max-width: 768px) {
 	.hv-artist-cinema-hero {
 		min-height: clamp(520px, 90vh, 720px);

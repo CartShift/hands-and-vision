@@ -98,7 +98,12 @@ $social_label = array(
 <main id="primary" class="hv-single-artist-premium hv-single-artist-v2 hv-artist-editorial">
 
 	<?php
-	$hero_modifier = ( $video_url || $has_portrait ) ? '' : ' hv-artist-cinema-hero--text';
+    $hero_modifier = '';
+    if ( ! $video_url && ! $has_portrait ) {
+        $hero_modifier = ' hv-artist-cinema-hero--text';
+    } elseif ( $is_kojo ) {
+        $hero_modifier = ' hv-artist-cinema-hero--split';
+    }
 	?>
 	<section class="hv-artist-cinema-hero<?php echo esc_attr( $hero_modifier ); ?>" aria-labelledby="hv-artist-cinema-name">
 		<div class="hv-artist-cinema-hero__media">
