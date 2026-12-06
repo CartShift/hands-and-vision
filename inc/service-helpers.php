@@ -108,6 +108,36 @@ function handandvision_get_artist_translation_ids( $artist_id ) {
     return array_unique( array_merge( array( $artist_id ), array_values( $translations ) ) );
 }
 
+/** Return the stable destination of an artist card on a service page. */
+function handandvision_get_service_artist_anchor( $artist_id ) {
+    return 'hv-service-artist-profile-' . absint( $artist_id );
+}
+
+/** Resolve an incoming artist link without changing the service's saved gallery. */
+function handandvision_target_service_artist( array $showcase, $service_id, $artist_id ) {
+    $artist = get_post( $artist_id );
+    if ( ! $artist || 'artist' !== $artist->post_type || 'publish' !== $artist->post_status || $artist->post_password ) {
+        return $showcase;
+    }
+
+    $translations = array_map( 'absint', handandvision_get_artist_translation_ids( $artist_id ) );
+    foreach ( $showcase as $index => $entry ) {
+        if ( in_array( (int) $entry['id'], $translations, true ) ) {
+            $showcase[ $index ]['link_artist_id'] = $artist_id;
+            return $showcase;
+        }
+    }
+
+    $assigned_services = wp_list_pluck( handandvision_get_artist_services( $artist_id ), 'ID' );
+    if ( in_array( $service_id, $assigned_services, true ) ) {
+        $entry = handandvision_get_service_artist_group_base( $artist_id );
+        $entry['projects'] = handandvision_get_service_projects_for_artist( $service_id, $artist_id, 0, false );
+        $showcase[] = $entry;
+    }
+
+    return $showcase;
+}
+
 function handandvision_is_kojo_artist( $artist_id ) {
     foreach ( handandvision_get_artist_translation_ids( $artist_id ) as $translation_id ) {
         if ( 'kojo-alexander-green' === get_post_field( 'post_name', $translation_id ) ) {
@@ -718,9 +748,10 @@ function handandvision_get_service_artist_portrait_url( $artist_id ) {
  * @param int $service_id Service post ID.
  * @param int $artist_id  Artist post ID.
  * @param int $limit      Maximum projects, or zero to include all service projects.
+ * @param bool $include_artist_gallery Whether to fill gaps from the separate artist gallery.
  * @return array
  */
-function handandvision_get_service_projects_for_artist( $service_id, $artist_id, $limit = 6 ) {
+function handandvision_get_service_projects_for_artist( $service_id, $artist_id, $limit = 6, $include_artist_gallery = true ) {
 	$projects     = array();
 	$project_rows = function_exists( 'get_field' ) ? get_field( 'service_project_gallery', $service_id ) : array();
 	$project_rows = is_array( $project_rows ) ? $project_rows : array();
@@ -745,7 +776,7 @@ function handandvision_get_service_projects_for_artist( $service_id, $artist_id,
 
 	// Keep the existing small fallback from the artist's separate gallery.
 	$fallback_size = $limit > 0 ? $limit : 6;
-	if ( count( $projects ) < $fallback_size && function_exists( 'handandvision_get_artist_gallery_items' ) ) {
+	if ( $include_artist_gallery && count( $projects ) < $fallback_size && function_exists( 'handandvision_get_artist_gallery_items' ) ) {
 		$artist_gallery = handandvision_get_artist_gallery_items( $artist_id, $fallback_size );
 		foreach ( $artist_gallery as $item ) {
 			$image_url = isset( $item['image'] ) ? $item['image'] : ( $item['url'] ?? '' );

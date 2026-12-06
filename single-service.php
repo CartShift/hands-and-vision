@@ -107,6 +107,10 @@ if ( $uses_artist_sections && empty( $related_artists ) ) {
 $service_artist_showcase = function_exists( 'handandvision_get_service_artist_showcase' )
     ? handandvision_get_service_artist_showcase( $service_id )
     : array();
+$requested_artist_id = isset( $_GET['hv_artist'] ) && is_string( $_GET['hv_artist'] ) ? absint( wp_unslash( $_GET['hv_artist'] ) ) : 0;
+if ( $requested_artist_id ) {
+    $service_artist_showcase = handandvision_target_service_artist( $service_artist_showcase, $service_id, $requested_artist_id );
+}
 $service_artist_sections_heading = function_exists( 'handandvision_get_service_artist_sections_heading' )
     ? handandvision_get_service_artist_sections_heading( $service_id, $is_hebrew )
     : ( $is_hebrew ? 'עבודות לפי אמן' : 'Work by Artist' );
@@ -190,9 +194,15 @@ $service_artist_sections_heading = function_exists( 'handandvision_get_service_a
             </header>
 
             <div class="hv-service-sketch-list">
+                <?php $service_artist_anchors = array(); ?>
                 <?php foreach ( $service_artist_showcase as $artist_index => $artist ) : ?>
+                <?php
+                $link_artist_id = $artist['link_artist_id'] ?? $artist['id'];
+                $artist_anchor = $link_artist_id && ! isset( $service_artist_anchors[ $link_artist_id ] ) ? handandvision_get_service_artist_anchor( $link_artist_id ) : '';
+                $service_artist_anchors[ $link_artist_id ] = true;
+                ?>
                 <article id="hv-service-artist-<?php echo esc_attr( (int) $artist_index + 1 ); ?>" class="hv-service-sketch-artist">
-                    <header class="hv-service-sketch-artist__header">
+                    <header class="hv-service-sketch-artist__header"<?php if ( $artist_anchor ) : ?> id="<?php echo esc_attr( $artist_anchor ); ?>"<?php endif; ?>>
                         <?php if ( ! empty( $artist['link'] ) ) : ?>
                             <a class="hv-service-sketch-artist__identity" href="<?php echo esc_url( $artist['link'] ); ?>" aria-label="<?php echo esc_attr( sprintf( $is_hebrew ? 'לעמוד הפרופיל של %s' : 'View %s artist profile', $artist['name'] ) ); ?>" title="<?php echo esc_attr( sprintf( $is_hebrew ? 'לעמוד הפרופיל של %s' : 'View %s artist profile', $artist['name'] ) ); ?>">
                         <?php else : ?>

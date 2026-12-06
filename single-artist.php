@@ -197,6 +197,7 @@ $social_label = array(
 	<?php
 	get_template_part( 'template-parts/artist/services', null, array(
 		'services'     => $artist_services,
+		'artist_id'    => $artist_id,
 		'is_hebrew'    => $is_hebrew,
 		'is_kojo'      => $is_kojo,
 		'artist_name'  => $is_kojo ? 'Kojo' : $artist_name,

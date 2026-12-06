@@ -4687,6 +4687,10 @@ html[dir="rtl"] .hv-gallery-carousel__btn svg {
 	align-items: start;
 }
 
+.hv-single-service-editorial .hv-service-sketch-artist__header[id] {
+	scroll-margin-block-start: calc(var(--hv-admin-bar-height, 0px) + 16px);
+}
+
 .hv-single-service-editorial .hv-service-sketch-artist__identity {
 	display: grid;
 	justify-items: center;

@@ -12,6 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 $services  = $args['services'];
 $is_hebrew = $args['is_hebrew'];
 $artist    = $args['artist_name'];
+$artist_id = $args['artist_id'];
 $hebrew_labels = array(
     'live'       => 'אמנות לייב',
     'deco'       => 'מיצבים דקורטיביים',
@@ -26,11 +27,12 @@ foreach ( $services as $service ) {
     $title    = handandvision_get_service_display_title( $service_id, $is_hebrew );
     $title    = html_entity_decode( $title, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
     $category = $is_hebrew && $args['is_kojo'] ? handandvision_get_service_category( $service_id ) : '';
+    $service_url = add_query_arg( array( 'hv_artist' => $artist_id, 'lang' => $is_hebrew ? 'he' : 'en' ), get_permalink( $service_id ) );
     $cards[]  = array(
         'title' => $title,
         'label' => $hebrew_labels[ $category ] ?? preg_split( '/\s+[–—-]\s+/u', $title, 2 )[0],
         'cover' => handandvision_get_artist_service_cover( $service_id ),
-        'url'   => get_permalink( $service_id ),
+        'url'   => $service_url . '#' . handandvision_get_service_artist_anchor( $artist_id ),
     );
 }
 
