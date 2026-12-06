@@ -60,9 +60,7 @@ if ( $show_catalog ) {
     <div class="hv-artist-services__inner">
         <header class="hv-artist-services__header">
             <h2 id="hv-artist-services-title" class="hv-headline-3">
-                <?php if ( $show_catalog ) : ?>
-                    <?php echo esc_html( $is_hebrew ? 'שירותי הקולקטיב' : 'Collective Services' ); ?>
-                <?php elseif ( $is_hebrew ) : ?>
+                <?php if ( $is_hebrew ) : ?>
                     תחומי השירות של <bdi><?php echo esc_html( $artist ); ?></bdi>
                 <?php else : ?>
                     <bdi><?php echo esc_html( $artist ); ?></bdi>’s Services
