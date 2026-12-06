@@ -104,7 +104,7 @@ function handandvision_register_acf_artist_fields() {
                 'post_status' => array( 'publish' ),
                 'filters' => array( 'search' ),
                 'return_format' => 'id',
-                'instructions' => 'בחרו את השירותים שהאמן מציע וגררו אותם לפי סדר ההצגה.',
+                'instructions' => 'בחרו את השירותים שהאמן מציע וגררו אותם לפי סדר ההצגה. כשאין בחירה ידנית, יוצגו השירותים שהאמן או עבודותיו משויכים אליהם.',
             ),
             array(
                 'key' => 'field_artist_service_gallery',

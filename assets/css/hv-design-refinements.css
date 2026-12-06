@@ -2189,6 +2189,10 @@ html[dir="rtl"] .hv-gallery-carousel__btn svg {
 	text-decoration: none;
 }
 
+.hv-artist-services--catalog .hv-artist-services__carousel .swiper-wrapper {
+	justify-content: center;
+}
+
 .hv-artist-services__image {
 	aspect-ratio: 3 / 2;
 	overflow: hidden;

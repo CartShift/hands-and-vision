@@ -83,7 +83,8 @@ $artist_gallery_items = handandvision_get_artist_gallery_items( $artist_id );
 $projects_count       = is_array( $artist_gallery_items ) ? count( $artist_gallery_items ) : 0;
 $artist_services      = handandvision_get_artist_services( $artist_id );
 $is_kojo              = handandvision_is_kojo_artist( $artist_id );
-$show_service_gallery = ! in_array( 'art-gallery', wp_list_pluck( $artist_services, 'post_name' ), true )
+$show_service_gallery = ! empty( $artist_gallery_items )
+    && ! in_array( 'art-gallery', wp_list_pluck( $artist_services, 'post_name' ), true )
     && (bool) get_field( 'field_artist_service_gallery', $artist_id );
 
 $archive_url     = get_post_type_archive_link( 'artist' );
@@ -155,15 +156,11 @@ $social_label = array(
 				</div>
 			</div>
 
-			<?php
-			$scroll_target = $has_statement ? '#hv-artist-bio' : ( ( $artist_services || $show_service_gallery ) ? '#hv-artist-services' : ( $projects_count ? '#hv-artist-works' : '' ) );
-			if ( $scroll_target ) :
-			?>
+			<?php $scroll_target = $has_statement ? '#hv-artist-bio' : '#hv-artist-services'; ?>
 			<a href="<?php echo esc_attr( $scroll_target ); ?>" class="hv-artist-cinema-hero__scroll" aria-label="<?php echo esc_attr( $is_hebrew ? 'גלול לתוכן' : 'Scroll to content' ); ?>">
 				<span class="hv-artist-cinema-hero__scroll-line" aria-hidden="true"></span>
 				<span class="hv-artist-cinema-hero__scroll-text"><?php echo $is_hebrew ? 'גלול' : 'Scroll'; ?></span>
 			</a>
-			<?php endif; ?>
 		</div>
 	</section>
 

@@ -23,7 +23,7 @@ function handandvision_get_service_icon_svg( $index = 0 ) {
 }
 
 /**
- * Return the artist's published services in the selected order.
+ * Return the artist's published services, using existing service assignments by default.
  *
  * @param int $artist_id Artist post ID.
  * @return WP_Post[]
@@ -38,13 +38,17 @@ function handandvision_get_artist_services( $artist_id ) {
             break;
         }
     }
-    if ( null === $service_ids && handandvision_is_kojo_artist( $artist_id ) ) {
-        $service_ids = handandvision_get_kojo_default_services();
+    $selection = array_filter( wp_parse_id_list( (array) $service_ids ) );
+    if ( ! $selection ) {
+        $selection = handandvision_get_linked_artist_service_ids( $artist_ids );
+    }
+    if ( ! $selection && null === $service_ids && handandvision_is_kojo_artist( $artist_id ) ) {
+        $selection = handandvision_get_kojo_default_services();
     }
 
     $services = array();
     $language = handandvision_get_current_language();
-    foreach ( array_filter( wp_parse_id_list( (array) $service_ids ) ) as $service_id ) {
+    foreach ( $selection as $service_id ) {
         $translated_id = function_exists( 'pll_get_post' ) ? pll_get_post( $service_id, $language ) : 0;
         $service = get_post( $translated_id ?: $service_id );
         if ( $service && 'service' === $service->post_type && 'publish' === $service->post_status && ! $service->post_password ) {
@@ -53,6 +57,47 @@ function handandvision_get_artist_services( $artist_id ) {
     }
 
     return array_values( $services );
+}
+
+/** Find published services that explicitly include an artist or their work. */
+function handandvision_get_linked_artist_service_ids( array $artist_ids ) {
+    $artist_lookup = array_fill_keys( $artist_ids, true );
+    $services = get_posts( array(
+        'post_type'      => 'service',
+        'post_status'    => 'publish',
+        'posts_per_page' => -1,
+        'orderby'        => array( 'menu_order' => 'ASC', 'ID' => 'ASC' ),
+        'has_password'   => false,
+    ) );
+
+    $service_ids = array();
+    foreach ( $services as $service ) {
+        $service_id = $service->ID;
+        $linked = wp_parse_id_list( (array) get_post_meta( $service_id, 'service_related_artists', true ) );
+        if ( array_intersect( $artist_ids, $linked ) ) {
+            $service_ids[] = $service_id;
+            continue;
+        }
+
+        foreach ( handandvision_get_service_artist_sections_meta( $service_id ) as $section ) {
+            if ( isset( $artist_lookup[ $section['artist_id'] ?? 0 ] ) && ! empty( $section['artwork_ids'] ) ) {
+                $service_ids[] = $service_id;
+                continue 2;
+            }
+        }
+
+        $projects = function_exists( 'get_field' ) ? get_field( 'service_project_gallery', $service_id ) : array();
+        foreach ( (array) $projects as $project ) {
+            $artist = $project['artist'] ?? 0;
+            $project_artist_id = is_object( $artist ) ? $artist->ID : (int) $artist;
+            if ( isset( $artist_lookup[ $project_artist_id ] ) && ! empty( $project['image']['url'] ) ) {
+                $service_ids[] = $service_id;
+                break;
+            }
+        }
+    }
+
+    return $service_ids;
 }
 
 /**
