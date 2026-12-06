@@ -214,6 +214,15 @@ $service_artist_sections_heading = function_exists( 'handandvision_get_service_a
                     <?php if ( ! empty( $artist['projects'] ) ) : ?>
                         <div class="hv-service-sketch-grid" aria-label="<?php echo esc_attr( sprintf( $is_hebrew ? 'עבודות של %s' : 'Artwork by %s', $artist['name'] ) ); ?>">
                             <?php foreach ( $artist['projects'] as $project ) : ?>
+                                <?php if ( ! empty( $project['video'] ) ) : ?>
+                                    <?php $video_label = $project['title'] ?: sprintf( $is_hebrew ? 'סרטון של %s' : 'Video by %s', $artist['name'] ); ?>
+                                    <div class="hv-service-sketch-tile hv-service-sketch-tile--video">
+                                        <video src="<?php echo esc_url( $project['video'] ); ?>" <?php if ( ! empty( $project['poster'] ) ) : ?>poster="<?php echo esc_url( $project['poster'] ); ?>"<?php endif; ?> aria-label="<?php echo esc_attr( $video_label ); ?>" controls playsinline preload="metadata">
+                                            <a href="<?php echo esc_url( $project['video'] ); ?>"><?php echo esc_html( $is_hebrew ? 'פתחי את הסרטון' : 'Open video' ); ?></a>
+                                        </video>
+                                    </div>
+                                    <?php continue; ?>
+                                <?php endif; ?>
                                 <?php
                                 $lightbox_url = ! empty( $project['full'] ) ? $project['full'] : $project['image'];
                                 $caption_text = ! empty( $project['title'] ) ? $project['title'] : $artist['name'];

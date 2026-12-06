@@ -102,7 +102,7 @@ $social_label = array(
     $hero_modifier = '';
     if ( ! $video_url && ! $has_portrait ) {
         $hero_modifier = ' hv-artist-cinema-hero--text';
-    } elseif ( $is_kojo ) {
+    } else {
         $hero_modifier = ' hv-artist-cinema-hero--split';
     }
 	?>

@@ -10,16 +10,21 @@
 		});
 	}
 
-	function setImage($slot, attachment) {
-		var preview = attachment.sizes && attachment.sizes.medium ? attachment.sizes.medium.url : attachment.url;
-		var image = document.createElement('img');
-		image.alt = '';
-		image.loading = 'lazy';
-		image.draggable = false;
-		image.src = preview;
+	function setArtwork($slot, attachment) {
+		var preview;
+		if (attachment.type === 'video') {
+			preview = $('<span>').text('סרטון · ' + (attachment.title || attachment.filename || ''));
+		} else {
+			var image = document.createElement('img');
+			image.alt = '';
+			image.loading = 'lazy';
+			image.draggable = false;
+			image.src = attachment.sizes && attachment.sizes.medium ? attachment.sizes.medium.url : attachment.url;
+			preview = image;
+		}
 		$slot.addClass('is-filled');
 		$slot.find('[data-hv-image-id]').val(attachment.id);
-		$slot.find('[data-hv-image-preview]').empty().append(image);
+		$slot.find('[data-hv-image-preview]').empty().append(preview);
 		$slot.find('[data-hv-remove-image]').prop('disabled', false);
 	}
 
@@ -50,7 +55,7 @@
 		}
 		var $section = $slot.closest('[data-hv-artist-section]');
 		syncGalleryImages($section);
-		$section.find('[data-hv-gallery-status]').text('התמונה הועברה למיקום ' + $slot.find('[data-hv-image-position]').text());
+		$section.find('[data-hv-gallery-status]').text('מיקום חדש: ' + $slot.find('[data-hv-image-position]').text());
 	}
 
 	$(function () {
@@ -162,16 +167,16 @@
 	$(document).on('click', '[data-hv-select-image]', function () {
 		var $slot = $(this).closest('[data-hv-image-slot]');
 		var frame = wp.media({
-			title: 'בחירת תמונה לעבודה',
+			title: 'בחירת תמונה או סרטון',
 			button: {
-				text: 'השתמשי בתמונה'
+				text: 'בחרי'
 			},
-			library: { type: 'image' },
+			library: { type: ['image', 'video'] },
 			multiple: false
 		});
 
 		frame.on('select', function () {
-			setImage($slot, frame.state().get('selection').first().toJSON());
+			setArtwork($slot, frame.state().get('selection').first().toJSON());
 			syncGalleryImages($slot.closest('[data-hv-artist-section]'));
 		});
 
@@ -182,9 +187,9 @@
 		var $section = $(this).closest('[data-hv-artist-section]');
 		var $grid = $section.find('[data-hv-artworks]');
 		var frame = wp.media({
-			title: 'בחירת תמונות לגלריה',
+			title: 'בחירת תמונות וסרטונים לגלריה',
 			button: { text: 'הוסיפי לגלריה' },
-			library: { type: 'image' },
+			library: { type: ['image', 'video'] },
 			multiple: 'add'
 		});
 
@@ -198,7 +203,7 @@
 				}
 
 				var $slot = $(document.getElementById('hv-service-image-template').content.firstElementChild.cloneNode(true));
-				setImage($slot, attachment);
+				setArtwork($slot, attachment);
 				$grid.append($slot);
 				ids.add(id);
 			});

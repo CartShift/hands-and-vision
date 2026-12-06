@@ -450,6 +450,14 @@ function handandvision_get_service_artist_showcase( $service_id ) {
 						return array();
 					}
 
+					if ( wp_attachment_is( 'video', $attachment_id ) ) {
+						return array(
+							'video'  => wp_get_attachment_url( $attachment_id ),
+							'poster' => wp_get_attachment_image_url( get_post_thumbnail_id( $attachment_id ), 'large' ),
+							'title'  => wp_get_attachment_caption( $attachment_id ) ?: get_the_title( $attachment_id ),
+						);
+					}
+
 					$full_url  = wp_get_attachment_image_url( $attachment_id, 'full' );
 					$large_url = wp_get_attachment_image_url( $attachment_id, 'large' );
 
@@ -470,7 +478,15 @@ function handandvision_get_service_artist_showcase( $service_id ) {
 		$projects = array();
 
 		foreach ( $artworks as $image ) {
-			if ( ! is_array( $image ) || empty( $image['url'] ) ) {
+			if ( ! is_array( $image ) ) {
+				continue;
+			}
+			if ( ! empty( $image['video'] ) ) {
+				$projects[] = $image;
+				continue;
+			}
+
+			if ( empty( $image['url'] ) ) {
 				continue;
 			}
 

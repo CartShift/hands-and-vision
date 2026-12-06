@@ -86,7 +86,7 @@ function handandvision_render_service_artist_sections_metabox( $post ) {
 			<button type="button" class="button" aria-expanded="false" aria-controls="hv_service_artist_sections" data-hv-expand-gallery>הרחיבי את אזור התמונות</button>
 		</div>
 		<p class="hv-service-admin__intro">
-			בחרי אמן/ית והוסיפי תמונה אחת או כמה תמונות יחד.
+			בחרי אמן/ית והוסיפי תמונות וסרטונים.
 		</p>
 
 		<div class="hv-service-admin__sections" data-hv-service-artist-sections>
@@ -217,10 +217,10 @@ function handandvision_render_service_artist_section_row( $index, $section, $art
 			</select>
 		</label>
 
-		<p><button type="button" class="button" data-hv-add-gallery-images>הוסיפי תמונות</button></p>
+		<p><button type="button" class="button" data-hv-add-gallery-images>הוסיפי תמונות או סרטונים</button></p>
 		<input type="hidden" name="hv_service_artist_sections[<?php echo esc_attr( $index ); ?>][gallery_artwork_ids]" value="<?php echo esc_attr( implode( ',', $artwork_ids ) ); ?>" data-hv-gallery-image-ids>
 		<div class="hv-service-admin-layout">
-			<p>גררי תמונה או השתמשי בכפתורי הקדימי ואחרי. הסדר נקרא מימין לשמאל, שלוש תמונות בשורה.</p>
+			<p>גררי תמונה או סרטון, או השתמשי בכפתורי הקדימי ואחרי. הסדר נקרא מימין לשמאל, שלוש עבודות בשורה.</p>
 			<label>
 				תצוגה מקדימה
 				<select data-hv-gallery-preview>
@@ -230,7 +230,7 @@ function handandvision_render_service_artist_section_row( $index, $section, $art
 			</label>
 		</div>
 		<p class="screen-reader-text" role="status" data-hv-gallery-status></p>
-		<div class="hv-service-admin-artworks" role="group" aria-label="תמונות לעבודות של האמן" data-hv-artworks data-hv-preview="desktop">
+		<div class="hv-service-admin-artworks" role="group" aria-label="תמונות וסרטונים של האמן" data-hv-artworks data-hv-preview="desktop">
 			<?php foreach ( $artwork_ids as $slot => $attachment_id ) : ?>
 				<?php handandvision_render_service_artist_image_slot( $slot, $attachment_id ); ?>
 			<?php endforeach; ?>
@@ -256,7 +256,8 @@ function handandvision_render_service_artist_section_row( $index, $section, $art
  * @param int $attachment_id Attachment ID (zero for the card template).
  */
 function handandvision_render_service_artist_image_slot( $slot, $attachment_id ) {
-	$image_url = $attachment_id ? wp_get_attachment_image_url( $attachment_id, 'medium' ) : '';
+	$is_video  = $attachment_id && wp_attachment_is( 'video', $attachment_id );
+	$image_url = $attachment_id && ! $is_video ? wp_get_attachment_image_url( $attachment_id, 'medium' ) : '';
 	?>
 	<div class="hv-service-admin-image-slot <?php echo $attachment_id ? 'is-filled' : ''; ?>" data-hv-image-slot>
 		<input type="hidden" value="<?php echo esc_attr( $attachment_id ); ?>" data-hv-image-id>
@@ -266,14 +267,16 @@ function handandvision_render_service_artist_image_slot( $slot, $attachment_id )
 			<button type="button" class="button" data-hv-move-image="later">אחרי</button>
 		</div>
 		<div class="hv-service-admin-image-slot__preview" data-hv-image-preview>
-			<?php if ( $image_url ) : ?>
+			<?php if ( $is_video ) : ?>
+				<span><?php echo esc_html( 'סרטון · ' . get_the_title( $attachment_id ) ); ?></span>
+			<?php elseif ( $image_url ) : ?>
 				<img src="<?php echo esc_url( $image_url ); ?>" alt="" loading="lazy" draggable="false">
 			<?php elseif ( $attachment_id ) : ?>
 				<span>תמונה <?php echo esc_html( sprintf( '%02d', $slot + 1 ) ); ?></span>
 			<?php endif; ?>
 		</div>
 		<div class="hv-service-admin-image-slot__actions">
-			<button type="button" class="button" data-hv-select-image>בחרי תמונה</button>
+			<button type="button" class="button" data-hv-select-image>החליפי</button>
 			<button type="button" class="button-link-delete" data-hv-remove-image <?php disabled( ! $attachment_id ); ?>>הסירי</button>
 		</div>
 	</div>
