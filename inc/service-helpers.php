@@ -291,6 +291,16 @@ function handandvision_is_digital_art_service( $service_id ) {
 		|| false !== mb_strpos( $key, 'דיגיטל' );
 }
 
+/** Labels and stable keys shared by the editor and the public digital-work gallery. */
+function handandvision_get_digital_work_categories( $is_hebrew ) {
+	return array(
+		'album-covers'   => $is_hebrew ? 'עטיפות אלבומים' : 'Album Covers',
+		'apparel'        => $is_hebrew ? 'עיצוב לבוש' : 'Apparel Design',
+		'event-graphics' => $is_hebrew ? 'גרפיקה לאירועים' : 'Event Graphics',
+		'branding'       => $is_hebrew ? 'לוגואים ומיתוג' : 'Logos & Branding',
+	);
+}
+
 /**
  * Detect the object / industrial design service.
  *
@@ -527,6 +537,7 @@ function handandvision_get_service_artist_showcase( $service_id ) {
 
 					if ( wp_attachment_is( 'video', $attachment_id ) ) {
 						return array(
+							'id'     => $attachment_id,
 							'video'  => wp_get_attachment_url( $attachment_id ),
 							'poster' => wp_get_attachment_image_url( get_post_thumbnail_id( $attachment_id ), 'large' ),
 							'title'  => wp_get_attachment_caption( $attachment_id ) ?: get_the_title( $attachment_id ),
@@ -550,13 +561,16 @@ function handandvision_get_service_artist_showcase( $service_id ) {
 				$section['artwork_ids']
 			);
 		}
-		$projects = array();
+		$projects   = array();
+		$categories = $section['artwork_categories'] ?? array();
 
 		foreach ( $artworks as $image ) {
 			if ( ! is_array( $image ) ) {
 				continue;
 			}
+			$category = $categories[ $image['id'] ?? $image['ID'] ?? 0 ] ?? '';
 			if ( ! empty( $image['video'] ) ) {
+				$image['category'] = $category;
 				$projects[] = $image;
 				continue;
 			}
@@ -566,11 +580,12 @@ function handandvision_get_service_artist_showcase( $service_id ) {
 			}
 
 			$projects[] = array(
-				'image' => $image['sizes']['large'] ?? $image['url'],
-				'full'  => $image['url'],
-				'alt'   => $image['alt'] ?? get_the_title( $artist_id ),
-				'title' => handandvision_strip_dashes_from_copy( (string) ( $image['caption'] ?? ( $image['title'] ?? '' ) ) ),
-				'link'  => get_permalink( $artist_id ),
+				'image'    => $image['sizes']['large'] ?? $image['url'],
+				'full'     => $image['url'],
+				'alt'      => $image['alt'] ?? get_the_title( $artist_id ),
+				'title'    => handandvision_strip_dashes_from_copy( (string) ( $image['caption'] ?? ( $image['title'] ?? '' ) ) ),
+				'link'     => get_permalink( $artist_id ),
+				'category' => $category,
 			);
 		}
 

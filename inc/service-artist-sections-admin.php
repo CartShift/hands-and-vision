@@ -64,8 +64,9 @@ add_action( 'admin_enqueue_scripts', 'handandvision_enqueue_service_artist_secti
 function handandvision_render_service_artist_sections_metabox( $post ) {
 	wp_nonce_field( 'hv_save_service_artist_sections', 'hv_service_artist_sections_nonce' );
 
-	$sections = handandvision_get_service_artist_sections_meta( $post->ID );
-	$artists  = get_posts(
+	$sections   = handandvision_get_service_artist_sections_meta( $post->ID );
+	$categories = handandvision_is_digital_art_service( $post->ID ) ? handandvision_get_digital_work_categories( true ) : array();
+	$artists    = get_posts(
 		array(
 			'post_type'              => 'artist',
 			'posts_per_page'         => -1,
@@ -86,13 +87,13 @@ function handandvision_render_service_artist_sections_metabox( $post ) {
 			<button type="button" class="button" aria-expanded="false" aria-controls="hv_service_artist_sections" data-hv-expand-gallery>הרחיבי את אזור התמונות</button>
 		</div>
 		<p class="hv-service-admin__intro">
-			בחרי אמן/ית והוסיפי תמונות וסרטונים.
+			<?php echo esc_html( $categories ? 'בחרי אמן/ית וקטגוריה ואז הוסיפי תמונות או סרטונים. לשינוי קטגוריה של עבודה קיימת, השתמשי בתפריט שמתחתיה.' : 'בחרי אמן/ית והוסיפי תמונות וסרטונים.' ); ?>
 		</p>
 
 		<div class="hv-service-admin__sections" data-hv-service-artist-sections>
 			<?php
 			foreach ( $sections as $index => $section ) {
-				handandvision_render_service_artist_section_row( (int) $index, $section, $artists );
+				handandvision_render_service_artist_section_row( (int) $index, $section, $artists, $categories );
 			}
 			?>
 		</div>
@@ -102,10 +103,10 @@ function handandvision_render_service_artist_sections_metabox( $post ) {
 		</button>
 
 		<script type="text/template" id="hv-service-artist-section-template">
-			<?php handandvision_render_service_artist_section_row( '__index__', array(), $artists ); ?>
+			<?php handandvision_render_service_artist_section_row( '__index__', array(), $artists, $categories ); ?>
 		</script>
 		<template id="hv-service-image-template">
-			<?php handandvision_render_service_artist_image_slot( 0, 0 ); ?>
+			<?php handandvision_render_service_artist_image_slot( 0, 0, $categories ); ?>
 		</template>
 	</div>
 	<?php
@@ -183,11 +184,13 @@ function handandvision_get_service_artist_sections_editor_defaults( $service_id 
  * @param int|string $index   Row index.
  * @param array      $section Saved section.
  * @param array      $artists Artist posts.
+ * @param array      $categories Optional category labels.
  */
-function handandvision_render_service_artist_section_row( $index, $section, $artists ) {
+function handandvision_render_service_artist_section_row( $index, $section, $artists, $categories = array() ) {
 	$artist_id   = isset( $section['artist_id'] ) ? (int) $section['artist_id'] : 0;
 	$artwork_ids = isset( $section['artwork_ids'] ) && is_array( $section['artwork_ids'] ) ? array_values( array_filter( array_map( 'absint', $section['artwork_ids'] ) ) ) : array();
 	$deeper_text = isset( $section['deeper_text'] ) ? (string) $section['deeper_text'] : '';
+	$artwork_categories = $section['artwork_categories'] ?? array();
 	?>
 	<div class="hv-service-admin-section" data-hv-artist-section>
 		<div class="hv-service-admin-section__header">
@@ -217,7 +220,16 @@ function handandvision_render_service_artist_section_row( $index, $section, $art
 			</select>
 		</label>
 
-		<p><button type="button" class="button" data-hv-add-gallery-images>הוסיפי תמונות או סרטונים</button></p>
+		<div class="hv-service-admin-upload">
+			<?php if ( $categories ) : ?>
+				<label>
+					קטגוריה להעלאה
+					<select data-hv-upload-category><?php handandvision_render_service_category_options( $categories ); ?></select>
+				</label>
+				<input type="hidden" name="hv_service_artist_sections[<?php echo esc_attr( $index ); ?>][artwork_categories]" value="<?php echo esc_attr( wp_json_encode( $artwork_categories ) ); ?>" data-hv-gallery-categories>
+			<?php endif; ?>
+			<button type="button" class="button<?php echo $categories ? ' button-primary' : ''; ?>" data-hv-add-gallery-images>הוסיפי תמונות או סרטונים</button>
+		</div>
 		<input type="hidden" name="hv_service_artist_sections[<?php echo esc_attr( $index ); ?>][gallery_artwork_ids]" value="<?php echo esc_attr( implode( ',', $artwork_ids ) ); ?>" data-hv-gallery-image-ids>
 		<div class="hv-service-admin-layout">
 			<p>גררי תמונה או סרטון, או השתמשי בכפתורי הקדימי ואחרי. הסדר נקרא מימין לשמאל, שלוש עבודות בשורה.</p>
@@ -232,7 +244,7 @@ function handandvision_render_service_artist_section_row( $index, $section, $art
 		<p class="screen-reader-text" role="status" data-hv-gallery-status></p>
 		<div class="hv-service-admin-artworks" role="group" aria-label="תמונות וסרטונים של האמן" data-hv-artworks data-hv-preview="desktop">
 			<?php foreach ( $artwork_ids as $slot => $attachment_id ) : ?>
-				<?php handandvision_render_service_artist_image_slot( $slot, $attachment_id ); ?>
+				<?php handandvision_render_service_artist_image_slot( $slot, $attachment_id, $categories, $artwork_categories[ $attachment_id ] ?? '' ); ?>
 			<?php endforeach; ?>
 		</div>
 
@@ -254,8 +266,10 @@ function handandvision_render_service_artist_section_row( $index, $section, $art
  *
  * @param int $slot Slot index.
  * @param int $attachment_id Attachment ID (zero for the card template).
+ * @param array $categories Optional category labels.
+ * @param string $category Saved category key.
  */
-function handandvision_render_service_artist_image_slot( $slot, $attachment_id ) {
+function handandvision_render_service_artist_image_slot( $slot, $attachment_id, $categories = array(), $category = '' ) {
 	$is_video  = $attachment_id && wp_attachment_is( 'video', $attachment_id );
 	$image_url = $attachment_id && ! $is_video ? wp_get_attachment_image_url( $attachment_id, 'medium' ) : '';
 	?>
@@ -275,11 +289,27 @@ function handandvision_render_service_artist_image_slot( $slot, $attachment_id )
 				<span>תמונה <?php echo esc_html( sprintf( '%02d', $slot + 1 ) ); ?></span>
 			<?php endif; ?>
 		</div>
+		<?php if ( $categories ) : ?>
+			<label class="hv-service-admin-field">
+				<span>קטגוריית העבודה</span>
+				<select data-hv-image-category><?php handandvision_render_service_category_options( $categories, $category ); ?></select>
+			</label>
+		<?php endif; ?>
 		<div class="hv-service-admin-image-slot__actions">
 			<button type="button" class="button" data-hv-select-image>החליפי</button>
 			<button type="button" class="button-link-delete" data-hv-remove-image <?php disabled( ! $attachment_id ); ?>>הסירי</button>
 		</div>
 	</div>
+	<?php
+}
+
+/** Render the available categories in the service gallery editor. */
+function handandvision_render_service_category_options( array $categories, $current = '' ) {
+	?>
+	<option value="">ללא קטגוריה</option>
+	<?php foreach ( $categories as $key => $label ) : ?>
+		<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $current, $key ); ?>><?php echo esc_html( $label ); ?></option>
+	<?php endforeach; ?>
 	<?php
 }
 
@@ -305,6 +335,7 @@ function handandvision_save_service_artist_sections( $post_id ) {
 		? wp_unslash( $_POST['hv_service_artist_sections'] )
 		: array();
 	$sections     = array();
+	$categories   = handandvision_is_digital_art_service( $post_id ) ? handandvision_get_digital_work_categories( true ) : array();
 
 	foreach ( $raw_sections as $raw_section ) {
 		if ( ! is_array( $raw_section ) ) {
@@ -322,11 +353,22 @@ function handandvision_save_service_artist_sections( $post_id ) {
 			continue;
 		}
 
-		$sections[] = array(
+		$section = array(
 			'artist_id'    => $artist_id,
 			'artwork_ids'  => $ids,
 			'deeper_text'  => isset( $raw_section['deeper_text'] ) ? sanitize_text_field( $raw_section['deeper_text'] ) : '',
 		);
+		if ( $categories && isset( $raw_section['artwork_categories'] ) && is_string( $raw_section['artwork_categories'] ) ) {
+			$submitted = (array) json_decode( $raw_section['artwork_categories'], true );
+			$section['artwork_categories'] = array();
+			foreach ( $ids as $id ) {
+				$key = $submitted[ $id ] ?? '';
+				if ( is_string( $key ) && isset( $categories[ $key ] ) ) {
+					$section['artwork_categories'][ $id ] = $key;
+				}
+			}
+		}
+		$sections[] = $section;
 	}
 
 	if ( empty( $sections ) ) {

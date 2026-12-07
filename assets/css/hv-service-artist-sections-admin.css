@@ -104,6 +104,21 @@
 	margin-block-end: 12px;
 }
 
+.hv-service-admin-upload {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin-block-end: 14px;
+}
+
+.hv-service-admin-upload label {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
 .hv-service-admin-artworks[data-hv-preview] {
 	grid-template-columns: repeat(3, minmax(0, 1fr));
 }

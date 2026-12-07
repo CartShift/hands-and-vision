@@ -30,12 +30,18 @@
 
 	function syncGalleryImages($section) {
 		var ids = [];
+		var categories = {};
 		var $slots = $section.find('[data-hv-image-slot]');
 		var total = $slots.length;
 
 		$slots.each(function (index) {
 			var $slot = $(this);
-			ids.push($slot.find('[data-hv-image-id]').val());
+			var id = $slot.find('[data-hv-image-id]').val();
+			var category = $slot.find('[data-hv-image-category]').val();
+			ids.push(id);
+			if (category) {
+				categories[id] = category;
+			}
 			$slot.find('[data-hv-image-position]').text(index + 1);
 			$slot.find('[data-hv-move-image="earlier"]').attr('aria-disabled', String(index === 0));
 			$slot.find('[data-hv-move-image="later"]').attr('aria-disabled', String(index === total - 1));
@@ -44,6 +50,11 @@
 		var order = ids.join(',');
 		if ($galleryIds.val() !== order) {
 			$galleryIds.val(order).trigger('change');
+		}
+		var $categories = $section.find('[data-hv-gallery-categories]');
+		var encoded = JSON.stringify(categories);
+		if ($categories.length && $categories.val() !== encoded) {
+			$categories.val(encoded).trigger('change');
 		}
 	}
 
@@ -110,6 +121,10 @@
 
 	$(document).on('change', '[data-hv-gallery-preview]', function () {
 		$(this).closest('[data-hv-artist-section]').find('[data-hv-artworks]').attr('data-hv-preview', this.value);
+	});
+
+	$(document).on('change', '[data-hv-image-category]', function () {
+		syncGalleryImages($(this).closest('[data-hv-artist-section]'));
 	});
 
 	$(document).on('click', '[data-hv-move-image]', function () {
@@ -186,6 +201,7 @@
 	$(document).on('click', '[data-hv-add-gallery-images]', function () {
 		var $section = $(this).closest('[data-hv-artist-section]');
 		var $grid = $section.find('[data-hv-artworks]');
+		var category = $section.find('[data-hv-upload-category]').val() || '';
 		var frame = wp.media({
 			title: 'בחירת תמונות וסרטונים לגלריה',
 			button: { text: 'הוסיפי לגלריה' },
@@ -204,6 +220,7 @@
 
 				var $slot = $(document.getElementById('hv-service-image-template').content.firstElementChild.cloneNode(true));
 				setArtwork($slot, attachment);
+				$slot.find('[data-hv-image-category]').val(category);
 				$grid.append($slot);
 				ids.add(id);
 			});

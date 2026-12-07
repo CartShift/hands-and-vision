@@ -4741,6 +4741,25 @@ html[dir="rtl"] .hv-gallery-carousel__btn svg {
 	gap: clamp(14px, 2vw, 24px);
 }
 
+.hv-service-sketch-filter {
+	grid-column: 1 / -1;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+	color: var(--hv-petrol);
+}
+
+.hv-service-sketch-filter select {
+	max-width: 100%;
+	color: inherit;
+}
+
+.hv-service-sketch-filter[hidden],
+.hv-single-service-editorial .hv-service-sketch-tile[hidden] {
+	display: none;
+}
+
 .hv-single-service-editorial .hv-service-sketch-tile {
 	position: relative;
 	display: flex;

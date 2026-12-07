@@ -63,6 +63,7 @@ $service_title = handandvision_strip_dashes_from_copy( $service_title );
 $short_desc = handandvision_strip_dashes_from_copy( $short_desc );
 $full_desc = handandvision_strip_dashes_from_copy( $full_desc );
 $is_digital_art_service = function_exists( 'handandvision_is_digital_art_service' ) && handandvision_is_digital_art_service( $service_id );
+$digital_categories = $is_digital_art_service ? handandvision_get_digital_work_categories( $is_hebrew ) : array();
 $uses_artist_sections = function_exists( 'handandvision_service_uses_artist_sections' ) && handandvision_service_uses_artist_sections( $service_id );
 
 if ( $is_digital_art_service ) {
@@ -222,11 +223,23 @@ $service_artist_sections_heading = function_exists( 'handandvision_get_service_a
                     </header>
 
                     <?php if ( ! empty( $artist['projects'] ) ) : ?>
+                        <?php $category_options = array_intersect_key( $digital_categories, array_flip( array_column( $artist['projects'], 'category' ) ) ); ?>
                         <div class="hv-service-sketch-grid" aria-label="<?php echo esc_attr( sprintf( $is_hebrew ? 'עבודות של %s' : 'Artwork by %s', $artist['name'] ) ); ?>">
+                            <?php if ( $category_options ) : ?>
+                                <label class="hv-service-sketch-filter" hidden>
+                                    <?php echo esc_html( $is_hebrew ? 'סינון לפי סוג עבודה' : 'Filter by work type' ); ?>
+                                    <select data-hv-gallery-filter>
+                                        <option value=""><?php echo esc_html( $is_hebrew ? 'כל העבודות' : 'All works' ); ?></option>
+                                        <?php foreach ( $category_options as $key => $label ) : ?>
+                                            <option value="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </label>
+                            <?php endif; ?>
                             <?php foreach ( $artist['projects'] as $project ) : ?>
                                 <?php if ( ! empty( $project['video'] ) ) : ?>
                                     <?php $video_label = $project['title'] ?: sprintf( $is_hebrew ? 'סרטון של %s' : 'Video by %s', $artist['name'] ); ?>
-                                    <div class="hv-service-sketch-tile hv-service-sketch-tile--video">
+                                    <div class="hv-service-sketch-tile hv-service-sketch-tile--video" data-hv-work-category="<?php echo esc_attr( $project['category'] ?? '' ); ?>">
                                         <video src="<?php echo esc_url( $project['video'] ); ?>" <?php if ( ! empty( $project['poster'] ) ) : ?>poster="<?php echo esc_url( $project['poster'] ); ?>"<?php endif; ?> aria-label="<?php echo esc_attr( $video_label ); ?>" controls playsinline preload="metadata">
                                             <a href="<?php echo esc_url( $project['video'] ); ?>"><?php echo esc_html( $is_hebrew ? 'פתחי את הסרטון' : 'Open video' ); ?></a>
                                         </video>
@@ -237,7 +250,7 @@ $service_artist_sections_heading = function_exists( 'handandvision_get_service_a
                                 $lightbox_url = ! empty( $project['full'] ) ? $project['full'] : $project['image'];
                                 $caption_text = ! empty( $project['title'] ) ? $project['title'] : $artist['name'];
                                 ?>
-                                <a class="hv-service-sketch-tile hv-service-sketch-tile--filled hv-lightbox" href="<?php echo esc_url( $lightbox_url ); ?>" data-caption="<?php echo esc_attr( $caption_text ); ?>" aria-label="<?php echo esc_attr( sprintf( $is_hebrew ? 'פתיחת העבודה של %s בגודל מלא' : 'Open %s artwork full size', $artist['name'] ) ); ?>">
+                                <a class="hv-service-sketch-tile hv-service-sketch-tile--filled hv-lightbox" href="<?php echo esc_url( $lightbox_url ); ?>" data-hv-work-category="<?php echo esc_attr( $project['category'] ?? '' ); ?>" data-caption="<?php echo esc_attr( $caption_text ); ?>" aria-label="<?php echo esc_attr( sprintf( $is_hebrew ? 'פתיחת העבודה של %s בגודל מלא' : 'Open %s artwork full size', $artist['name'] ) ); ?>">
                                     <img src="<?php echo esc_url( $project['image'] ); ?>" alt="<?php echo esc_attr( $project['alt'] ?: $artist['name'] ); ?>" loading="lazy">
                                     <?php if ( ! empty( $project['title'] ) ) : ?>
                                         <span class="hv-service-sketch-tile__caption"><?php echo esc_html( $project['title'] ); ?></span>

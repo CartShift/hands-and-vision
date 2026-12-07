@@ -1804,6 +1804,16 @@
 		ServiceCardRotation.init();
 		ServiceArtistDepth.init();
 		ServiceArtistJump.init();
+		document.querySelectorAll('[data-hv-gallery-filter]').forEach(function (filter) {
+			const works = filter.closest('.hv-service-sketch-grid').querySelectorAll('[data-hv-work-category]');
+			filter.closest('label').hidden = false;
+			filter.addEventListener('change', function () {
+				works.forEach(function (work) {
+					work.hidden = Boolean(filter.value) && work.dataset.hvWorkCategory !== filter.value;
+					if (work.hidden) work.querySelector('video')?.pause();
+				});
+			});
+		});
 		ArtistsCarouselNativeLoop.init();
 	});
 })();
