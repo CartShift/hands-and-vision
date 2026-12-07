@@ -84,10 +84,10 @@ function handandvision_render_service_artist_sections_metabox( $post ) {
 	?>
 	<div class="hv-service-admin" dir="rtl">
 		<div class="hv-service-admin__toolbar">
-			<button type="button" class="button" aria-expanded="false" aria-controls="hv_service_artist_sections" data-hv-expand-gallery>הרחיבי את אזור התמונות</button>
+			<button type="button" class="button" aria-expanded="<?php echo $categories ? 'true' : 'false'; ?>" aria-controls="hv_service_artist_sections" data-hv-expand-gallery><?php echo esc_html( $categories ? 'חזרי לעורך השירות' : 'הרחיבי את אזור התמונות' ); ?></button>
 		</div>
 		<p class="hv-service-admin__intro">
-			<?php echo esc_html( $categories ? 'בחרי אמן/ית וקטגוריה ואז הוסיפי תמונות או סרטונים. לשינוי קטגוריה של עבודה קיימת, השתמשי בתפריט שמתחתיה.' : 'בחרי אמן/ית והוסיפי תמונות וסרטונים.' ); ?>
+			<?php echo esc_html( $categories ? 'לכל אמן יש חלק אחד עם כל הקטגוריות. לחצי על הקטגוריה שאליה תרצי להוסיף תמונות או סרטונים.' : 'בחרי אמן/ית והוסיפי תמונות וסרטונים.' ); ?>
 		</p>
 
 		<div class="hv-service-admin__sections" data-hv-service-artist-sections>
@@ -220,16 +220,20 @@ function handandvision_render_service_artist_section_row( $index, $section, $art
 			</select>
 		</label>
 
-		<div class="hv-service-admin-upload">
-			<?php if ( $categories ) : ?>
-				<label>
-					קטגוריה להעלאה
-					<select data-hv-upload-category><?php handandvision_render_service_category_options( $categories ); ?></select>
-				</label>
-				<input type="hidden" name="hv_service_artist_sections[<?php echo esc_attr( $index ); ?>][artwork_categories]" value="<?php echo esc_attr( wp_json_encode( $artwork_categories ) ); ?>" data-hv-gallery-categories>
-			<?php endif; ?>
-			<button type="button" class="button<?php echo $categories ? ' button-primary' : ''; ?>" data-hv-add-gallery-images>הוסיפי תמונות או סרטונים</button>
-		</div>
+		<?php if ( $categories ) : ?>
+			<?php $counts = array_count_values( $artwork_categories ); ?>
+			<input type="hidden" name="hv_service_artist_sections[<?php echo esc_attr( $index ); ?>][artwork_categories]" value="<?php echo esc_attr( wp_json_encode( $artwork_categories ) ); ?>" data-hv-gallery-categories>
+			<div class="hv-service-admin-categories" role="group" aria-label="העלאת עבודות לפי קטגוריה">
+				<?php foreach ( $categories as $key => $label ) : ?>
+					<button type="button" class="button hv-service-admin-category" data-hv-add-gallery-images data-hv-upload-category="<?php echo esc_attr( $key ); ?>" data-hv-category-label="<?php echo esc_attr( $label ); ?>">
+						<span><?php echo esc_html( $label ); ?></span>
+						<span class="hv-service-admin-category__count" data-hv-category-count><?php echo esc_html( sprintf( 'עבודות: %d', $counts[ $key ] ?? 0 ) ); ?></span>
+						<span class="hv-service-admin-category__action">הוסיפי תמונות או סרטונים</span>
+					</button>
+				<?php endforeach; ?>
+			</div>
+		<?php endif; ?>
+		<p><button type="button" class="button" data-hv-add-gallery-images><?php echo esc_html( $categories ? 'הוסיפי ללא קטגוריה' : 'הוסיפי תמונות או סרטונים' ); ?></button></p>
 		<input type="hidden" name="hv_service_artist_sections[<?php echo esc_attr( $index ); ?>][gallery_artwork_ids]" value="<?php echo esc_attr( implode( ',', $artwork_ids ) ); ?>" data-hv-gallery-image-ids>
 		<div class="hv-service-admin-layout">
 			<p>גררי תמונה או סרטון, או השתמשי בכפתורי הקדימי ואחרי. הסדר נקרא מימין לשמאל, שלוש עבודות בשורה.</p>

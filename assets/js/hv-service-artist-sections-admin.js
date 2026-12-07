@@ -31,6 +31,7 @@
 	function syncGalleryImages($section) {
 		var ids = [];
 		var categories = {};
+		var counts = {};
 		var $slots = $section.find('[data-hv-image-slot]');
 		var total = $slots.length;
 
@@ -41,6 +42,7 @@
 			ids.push(id);
 			if (category) {
 				categories[id] = category;
+				counts[category] = (counts[category] || 0) + 1;
 			}
 			$slot.find('[data-hv-image-position]').text(index + 1);
 			$slot.find('[data-hv-move-image="earlier"]').attr('aria-disabled', String(index === 0));
@@ -56,6 +58,9 @@
 		if ($categories.length && $categories.val() !== encoded) {
 			$categories.val(encoded).trigger('change');
 		}
+		$section.find('button[data-hv-upload-category]').each(function () {
+			$(this).find('[data-hv-category-count]').text('עבודות: ' + (counts[this.dataset.hvUploadCategory] || 0));
+		});
 	}
 
 	function moveImage($slot, $target, earlier) {
@@ -70,6 +75,10 @@
 	}
 
 	$(function () {
+		var expanded = document.querySelector('.edit-post-meta-boxes-main [data-hv-expand-gallery][aria-expanded="true"]');
+		if (expanded) {
+			expanded.closest('.edit-post-meta-boxes-main').querySelector('.edit-post-meta-boxes-main__presenter > button[aria-expanded="false"]')?.click();
+		}
 		$('[data-hv-artist-section]').each(function () {
 			syncGalleryImages($(this));
 		});
@@ -77,9 +86,7 @@
 
 	$(document).on('click', '[data-hv-expand-gallery]', function () {
 		var button = this;
-		var $pane = $(button).closest('.edit-post-meta-boxes-main');
-		var expanded = !$pane.hasClass('hv-service-admin-pane--expanded');
-		$pane.toggleClass('hv-service-admin-pane--expanded', expanded);
+		var expanded = button.getAttribute('aria-expanded') !== 'true';
 		$(button).attr('aria-expanded', String(expanded)).text(expanded ? 'חזרי לעורך השירות' : 'הרחיבי את אזור התמונות');
 		button.scrollIntoView({ block: 'nearest' });
 	});
@@ -94,6 +101,7 @@
 
 		$wrap.append(template.replace(/__index__/g, $wrap.find('[data-hv-artist-section]').length));
 		renumberSections($wrap);
+		$wrap.find('[data-hv-artist-section]').last().find('select').first().trigger('focus');
 	});
 
 	$(document).on('click', '[data-hv-remove-artist-section]', function () {
@@ -201,9 +209,9 @@
 	$(document).on('click', '[data-hv-add-gallery-images]', function () {
 		var $section = $(this).closest('[data-hv-artist-section]');
 		var $grid = $section.find('[data-hv-artworks]');
-		var category = $section.find('[data-hv-upload-category]').val() || '';
+		var category = this.dataset.hvUploadCategory || '';
 		var frame = wp.media({
-			title: 'בחירת תמונות וסרטונים לגלריה',
+			title: category ? 'הוספה לקטגוריה ' + this.dataset.hvCategoryLabel : 'בחירת תמונות וסרטונים לגלריה',
 			button: { text: 'הוסיפי לגלריה' },
 			library: { type: ['image', 'video'] },
 			multiple: 'add'
