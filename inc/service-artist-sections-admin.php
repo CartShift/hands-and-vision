@@ -65,7 +65,7 @@ function handandvision_render_service_artist_sections_metabox( $post ) {
 	wp_nonce_field( 'hv_save_service_artist_sections', 'hv_service_artist_sections_nonce' );
 
 	$sections   = handandvision_get_service_artist_sections_meta( $post->ID );
-	$categories = handandvision_is_digital_art_service( $post->ID ) ? handandvision_get_digital_work_categories( true ) : array();
+	$categories = handandvision_get_service_work_categories( $post->ID, true );
 	$artists    = get_posts(
 		array(
 			'post_type'              => 'artist',
@@ -350,7 +350,7 @@ function handandvision_save_service_artist_sections( $post_id ) {
 		? wp_unslash( $_POST['hv_service_artist_sections'] )
 		: array();
 	$sections     = array();
-	$categories   = handandvision_is_digital_art_service( $post_id ) ? handandvision_get_digital_work_categories( true ) : array();
+	$categories   = handandvision_get_service_work_categories( $post_id, true );
 
 	foreach ( $raw_sections as $raw_section ) {
 		if ( ! is_array( $raw_section ) ) {

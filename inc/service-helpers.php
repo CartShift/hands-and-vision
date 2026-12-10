@@ -303,14 +303,24 @@ function handandvision_is_digital_art_service( $service_id ) {
 		|| false !== mb_strpos( $key, 'דיגיטל' );
 }
 
-/** Labels and stable keys shared by the editor and the public digital-work gallery. */
-function handandvision_get_digital_work_categories( $is_hebrew ) {
-	return array(
-		'album-covers'   => $is_hebrew ? 'עטיפות אלבומים' : 'Album Covers',
-		'apparel'        => $is_hebrew ? 'עיצוב לבוש' : 'Apparel Design',
-		'event-graphics' => $is_hebrew ? 'גרפיקה לאירועים' : 'Event Graphics',
-		'branding'       => $is_hebrew ? 'לוגואים ומיתוג' : 'Logos & Branding',
-	);
+/** Labels and stable keys shared by the service gallery editor and public filters. */
+function handandvision_get_service_work_categories( $service_id, $is_hebrew ) {
+	switch ( handandvision_get_service_category( $service_id ) ) {
+		case 'digital':
+			return array(
+				'album-covers'   => $is_hebrew ? 'עטיפות אלבומים' : 'Album Covers',
+				'apparel'        => $is_hebrew ? 'עיצוב לבוש' : 'Apparel Design',
+				'event-graphics' => $is_hebrew ? 'גרפיקה לאירועים' : 'Event Graphics',
+				'branding'       => $is_hebrew ? 'לוגואים ומיתוג' : 'Logos & Branding',
+			);
+		case 'deco':
+			return array(
+				'compact-designs' => $is_hebrew ? 'עיצובים קומפקטיים' : 'Compact Designs',
+				'large-scale'     => $is_hebrew ? 'מיצבים בקנה מידה גדול' : 'Large Scale Designs',
+			);
+		default:
+			return array();
+	}
 }
 
 /**

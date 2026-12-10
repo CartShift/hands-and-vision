@@ -63,7 +63,7 @@ $service_title = handandvision_strip_dashes_from_copy( $service_title );
 $short_desc = handandvision_strip_dashes_from_copy( $short_desc );
 $full_desc = handandvision_strip_dashes_from_copy( $full_desc );
 $is_digital_art_service = function_exists( 'handandvision_is_digital_art_service' ) && handandvision_is_digital_art_service( $service_id );
-$digital_categories = $is_digital_art_service ? handandvision_get_digital_work_categories( $is_hebrew ) : array();
+$work_categories = handandvision_get_service_work_categories( $service_id, $is_hebrew );
 $uses_artist_sections = function_exists( 'handandvision_service_uses_artist_sections' ) && handandvision_service_uses_artist_sections( $service_id );
 
 if ( $is_digital_art_service ) {
@@ -223,7 +223,7 @@ $service_artist_sections_heading = function_exists( 'handandvision_get_service_a
                     </header>
 
                     <?php if ( ! empty( $artist['projects'] ) ) : ?>
-                        <?php $category_options = array_intersect_key( $digital_categories, array_flip( array_column( $artist['projects'], 'category' ) ) ); ?>
+                        <?php $category_options = array_intersect_key( $work_categories, array_flip( array_column( $artist['projects'], 'category' ) ) ); ?>
                         <div class="hv-service-sketch-grid" aria-label="<?php echo esc_attr( sprintf( $is_hebrew ? 'עבודות של %s' : 'Artwork by %s', $artist['name'] ) ); ?>">
                             <?php if ( $category_options ) : ?>
                                 <label class="hv-service-sketch-filter" hidden>
