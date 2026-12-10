@@ -247,6 +247,32 @@
 
 /* ─── Mobile menu (immersive dark) ─────────────────────── */
 @media (max-width: 900px) {
+	.hv-header .hv-header__container {
+		gap: clamp(4px, 1.5vw, 12px);
+		padding-inline: clamp(10px, 3.3vw, 20px);
+	}
+
+	.hv-header__center,
+	.hv-header__logo,
+	.hv-header__logo .hv-brand-mark--wordmark.hv-brand-mark--header {
+		min-inline-size: 0;
+	}
+
+	.hv-header__logo,
+	.hv-header-logo-lockup,
+	.hv-header__logo .hv-brand-mark--wordmark.hv-brand-mark--header .hv-brand-mark__svg {
+		max-inline-size: 100%;
+	}
+
+	.hv-header__logo .hv-brand-mark--wordmark.hv-brand-mark--header {
+		flex-shrink: 1;
+	}
+
+	.hv-header__actions,
+	.hv-header__menu-toggle {
+		flex-shrink: 0;
+	}
+
 	.hv-header.menu-open {
 		background: var(--hv-petrol) !important;
 		box-shadow: none;
