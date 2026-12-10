@@ -141,14 +141,6 @@ $gallery_items = handandvision_get_home_gallery_images( $front_page_id );
 
             <?php if ( $display_services || $digital_cards ) : ?>
             <div class="hv-services-carousel-bleed hv-carousel-bleed">
-                <div class="hv-home-services__controls">
-                    <button type="button" class="hv-home-services__arrow hv-home-services__arrow--prev" aria-controls="hv-home-services-track" aria-label="<?php echo esc_attr( $is_hebrew ? 'לשירות הקודם' : 'Previous service' ); ?>">
-                        <span aria-hidden="true"><?php echo $is_hebrew ? '→' : '←'; ?></span>
-                    </button>
-                    <button type="button" class="hv-home-services__arrow hv-home-services__arrow--next" aria-controls="hv-home-services-track" aria-label="<?php echo esc_attr( $is_hebrew ? 'לשירות הבא' : 'Next service' ); ?>">
-                        <span aria-hidden="true"><?php echo $is_hebrew ? '←' : '→'; ?></span>
-                    </button>
-                </div>
                 <?php
                 $services_carousel_classes = array(
                     'hv-services-carousel',
@@ -159,6 +151,13 @@ $gallery_items = handandvision_get_home_gallery_images( $front_page_id );
                 $services_track_dir = $is_hebrew ? 'rtl' : 'ltr';
                 ?>
                 <div id="hv-home-services-track" class="<?php echo esc_attr( implode( ' ', $services_carousel_classes ) ); ?>" dir="<?php echo esc_attr( $services_track_dir ); ?>" data-hv-track-dir="<?php echo esc_attr( $services_track_dir ); ?>">
+                    <?php get_template_part( 'template-parts/carousel-arrows', null, array(
+                        'track_id'       => 'hv-home-services-track',
+                        'controls_class' => 'hv-home-services__controls',
+                        'button_class'   => 'hv-home-services__arrow',
+                        'previous_label' => $is_hebrew ? 'לשירות הקודם' : 'Previous service',
+                        'next_label'     => $is_hebrew ? 'לשירות הבא' : 'Next service',
+                    ) ); ?>
                     <div class="swiper-wrapper">
                         <?php
                         foreach ( $display_services as $i => $service_item ) :

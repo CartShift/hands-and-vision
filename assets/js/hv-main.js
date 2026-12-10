@@ -849,6 +849,7 @@
 
 				// Mouse drag scrolling
 				container.addEventListener("mousedown", function (e) {
+					if (e.target.closest(".hv-carousel-controls")) return;
 					isDown = true;
 					container.classList.add("dragging");
 					startX = e.pageX - container.offsetLeft;

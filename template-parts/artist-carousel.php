@@ -126,16 +126,15 @@ $interactive     = ! empty( $args['interactive'] );
 			<?php endforeach; ?>
 			</div>
 		</div>
-		<?php if ( $interactive && count( $artists ) > 1 ) : ?>
-			<div class="hv-home-artists__controls">
-				<button type="button" class="hv-home-artists__arrow hv-home-artists__arrow--prev" aria-controls="hv-home-artists-track" aria-label="<?php echo $is_hebrew ? 'לאמן הקודם' : 'Previous artist'; ?>">
-					<span aria-hidden="true"><?php echo $is_hebrew ? '→' : '←'; ?></span>
-				</button>
-				<button type="button" class="hv-home-artists__arrow hv-home-artists__arrow--next" aria-controls="hv-home-artists-track" aria-label="<?php echo $is_hebrew ? 'לאמן הבא' : 'Next artist'; ?>">
-					<span aria-hidden="true"><?php echo $is_hebrew ? '←' : '→'; ?></span>
-				</button>
-			</div>
-		<?php endif; ?>
+		<?php if ( $interactive && count( $artists ) > 1 ) {
+			get_template_part( 'template-parts/carousel-arrows', null, array(
+				'track_id'       => 'hv-home-artists-track',
+				'controls_class' => 'hv-home-artists__controls',
+				'button_class'   => 'hv-home-artists__arrow',
+				'previous_label' => $is_hebrew ? 'לאמן הקודם' : 'Previous artist',
+				'next_label'     => $is_hebrew ? 'לאמן הבא' : 'Next artist',
+			) );
+		} ?>
 	</div>
 	<?php if ( $show_cta ) : ?>
 	<div class="hv-container hv-text-center hv-mt-8">

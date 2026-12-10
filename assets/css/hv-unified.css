@@ -15003,37 +15003,32 @@ html[dir="rtl"] .hv-footer__links a:hover {
     }
 }
 
-/* 2. Navigation Buttons - Side Positioning */
-.hv-gallery-carousel__controls {
+/* Shared homepage carousel controls, positioned at the sides of the track. */
+.hv-carousel-controls {
     position: absolute;
-    top: 50%;
-    left: 0;
-    right: 0;
+    inset-block-start: var(--hv-carousel-arrow-center, 50%);
+    inset-inline: 0;
     transform: translateY(-50%);
     display: flex;
     justify-content: space-between;
-    padding: 0 12px;
+    padding-inline: clamp(8px, 2vw, 24px);
     pointer-events: none;
     z-index: 10;
 }
 
-@media (min-width: 768px) {
-    .hv-gallery-carousel__controls {
-        padding: 0 20px;
-    }
+.swiper:not(.swiper-initialized) > .hv-carousel-controls,
+.swiper:not(.swiper-initialized) + .hv-carousel-controls,
+.hv-carousel-controls:has(.swiper-button-lock) {
+    display: none;
 }
 
-@media (min-width: 1024px) {
-    .hv-gallery-carousel__controls {
-        padding: 0 40px;
-    }
-}
-
-.hv-gallery-carousel__btn {
+.hv-carousel-controls .hv-carousel-arrow {
     pointer-events: auto;
+    flex: 0 0 auto;
     width: 44px;
     height: 44px;
-    background: rgba(255, 255, 255, 0.12);
+    padding: 0;
+    background: rgba(37, 75, 97, 0.56);
     border: 1px solid rgba(255, 255, 255, 0.25);
     border-radius: 50%;
     color: var(--hv-white);
@@ -15042,41 +15037,57 @@ html[dir="rtl"] .hv-footer__links a:hover {
     justify-content: center;
     cursor: pointer;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    opacity: 0.9;
     backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
     will-change: transform;
 }
 
-.hv-gallery-carousel__btn svg {
+.hv-carousel-arrow svg {
     width: 20px;
     height: 20px;
     stroke-width: 2;
 }
 
+.hv-carousel-arrow:dir(rtl) svg {
+    transform: scaleX(-1);
+}
+
 @media (min-width: 1024px) {
-    .hv-gallery-carousel__btn {
+    .hv-carousel-controls .hv-carousel-arrow {
         width: 52px;
         height: 52px;
     }
     
-    .hv-gallery-carousel__btn svg {
+    .hv-carousel-arrow svg {
         width: 24px;
         height: 24px;
     }
 }
 
-.hv-gallery-carousel__btn:hover {
-    background: var(--hv-lilac);
-    border-color: var(--hv-lilac);
-    color: var(--hv-white);
-    opacity: 1;
-    transform: scale(1.08);
+@media (hover: hover) {
+    .hv-carousel-controls .hv-carousel-arrow:hover:not(:disabled) {
+        background: var(--hv-lilac);
+        border-color: var(--hv-lilac);
+        color: var(--hv-petrol);
+        transform: scale(1.08);
+    }
 }
 
-.hv-gallery-carousel__btn:active {
+.hv-carousel-controls .hv-carousel-arrow:active:not(:disabled) {
     transform: scale(0.92);
+}
+
+.hv-carousel-controls .hv-carousel-arrow:disabled {
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+.hv-carousel-controls .hv-carousel-arrow:focus-visible {
+    outline: 2px solid var(--hv-white);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--hv-petrol);
 }
 
 /* 3. Pagination Dots - Below Gallery */

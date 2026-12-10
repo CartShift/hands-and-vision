@@ -26,15 +26,14 @@ if ( empty( $items ) ) {
 	</div>
 
 	<div class="hv-gallery-carousel-bleed hv-carousel-bleed">
-		<div class="hv-gallery-carousel swiper">
-		<div class="hv-gallery-carousel__controls">
-            <button type="button" class="hv-gallery-carousel__btn hv-gallery-carousel__btn--prev" aria-label="<?php echo esc_attr( handandvision_is_hebrew() ? 'הקודם' : 'Previous' ); ?>">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
-            </button>
-            <button type="button" class="hv-gallery-carousel__btn hv-gallery-carousel__btn--next" aria-label="<?php echo esc_attr( handandvision_is_hebrew() ? 'הבא' : 'Next' ); ?>">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
-            </button>
-        </div>
+		<div id="hv-home-gallery-track" class="hv-gallery-carousel swiper">
+		<?php get_template_part( 'template-parts/carousel-arrows', null, array(
+			'track_id'       => 'hv-home-gallery-track',
+			'controls_class' => 'hv-gallery-carousel__controls',
+			'button_class'   => 'hv-gallery-carousel__btn',
+			'previous_label' => handandvision_is_hebrew() ? 'לעבודה הקודמת' : 'Previous artwork',
+			'next_label'     => handandvision_is_hebrew() ? 'לעבודה הבאה' : 'Next artwork',
+		) ); ?>
 
 		<div class="swiper-wrapper">
 			<?php foreach ( $items as $i => $img ) :
