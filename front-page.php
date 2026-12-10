@@ -16,12 +16,14 @@ if ( ! $front_page_id ) {
 	$front_page_id = get_the_ID();
 }
 
+$is_hebrew = handandvision_is_hebrew();
 $hero_video = get_field( 'hero_video', $front_page_id );
 $hero_video_url = ( $hero_video && is_array( $hero_video ) && ! empty( $hero_video['url'] ) ) ? $hero_video['url'] : '';
 $hero_poster = get_field( 'hero_poster', $front_page_id );
 $hero_title = get_field( 'hero_title', $front_page_id ) ?: '';
 $hero_subtitle = get_field( 'hero_subtitle', $front_page_id ) ?: '';
-$intro_text = get_field( 'intro_text', $front_page_id ) ?: '';
+$intro_text_en = $is_hebrew ? '' : get_field( 'intro_text_en', $front_page_id );
+$intro_text = $intro_text_en ?: ( get_field( 'intro_text', $front_page_id ) ?: '' );
 
 $featured_services = get_field( 'featured_services', $front_page_id );
 if ( empty( $featured_services ) ) {
@@ -51,7 +53,6 @@ if ( empty( $featured_artists ) ) {
 
 $gallery_items = handandvision_get_home_gallery_images( $front_page_id );
 
-$is_hebrew = handandvision_is_hebrew();
 ?>
 
 <main id="primary" class="hv-homepage hv-homepage-editorial">

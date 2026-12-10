@@ -82,6 +82,15 @@ function handandvision_register_acf_homepage_fields() {
                 'media_upload' => 0,
                 'instructions' => 'טקסט מבוא קצר המתאר את החברה/הקולקטיב.',
             ),
+            array(
+                'key' => 'field_intro_text_en',
+                'label' => 'טקסט מבוא באנגלית',
+                'name' => 'intro_text_en',
+                'type' => 'wysiwyg',
+                'toolbar' => 'basic',
+                'media_upload' => 0,
+                'instructions' => 'הטקסט שיופיע במקטע About Us בגרסה האנגלית של עמוד הבית.',
+            ),
             
             // Featured Services Tab - לשונית שירותים מובילים
             array(
