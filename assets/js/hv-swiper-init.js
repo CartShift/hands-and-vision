@@ -286,6 +286,7 @@
 			initSwiper(".hv-artist-services__carousel", {
 				slidesPerView: 1.5,
 				spaceBetween: 14,
+				loop: artistServices.hasAttribute("data-hv-loop-services"),
 				centerInsufficientSlides: true,
 				speed: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 320,
 				navigation: { nextEl, prevEl },

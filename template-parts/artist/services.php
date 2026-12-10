@@ -70,7 +70,7 @@ if ( $show_catalog ) {
             </h2>
         </header>
         <div class="hv-artist-services__rail">
-            <div class="hv-artist-services__carousel swiper" id="hv-artist-services-track">
+            <div class="hv-artist-services__carousel swiper" id="hv-artist-services-track"<?php if ( $args['is_kojo'] && count( $cards ) > 3 ) : ?> data-hv-loop-services<?php endif; ?>>
                 <div class="swiper-wrapper">
                     <?php foreach ( $cards as $card ) :
                         $tag = $card['url'] ? 'a' : 'div';
