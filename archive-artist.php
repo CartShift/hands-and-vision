@@ -59,7 +59,7 @@ $is_hebrew = handandvision_is_hebrew();
                     }
                 ?>
                     <article class="hv-artist-card-premium">
-                        <a href="<?php echo esc_url( get_permalink( $artist->ID ) ); ?>" class="hv-artist-card-premium__link" data-artist-id="<?php echo esc_attr( $artist->ID ); ?>">
+                        <a href="<?php echo esc_url( get_permalink( $artist->ID ) ); ?>" class="hv-artist-card-premium__link" data-artist-id="<?php echo esc_attr( $artist->ID ); ?>" data-artist-slug="<?php echo esc_attr( $artist->post_name ); ?>">
                             <div class="hv-artist-card-premium__media-wrapper">
                                 <div class="hv-artist-card-premium__media">
                                     <div class="hv-artist-card-premium__placeholder" aria-hidden="true"><span><?php echo esc_html( mb_strtoupper( $initials ) ); ?></span></div>

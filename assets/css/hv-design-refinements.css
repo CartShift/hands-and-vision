@@ -697,6 +697,31 @@ body.admin-bar .hv-single-product-editorial .hv-product-gallery {
 	background: var(--hv-warm-cream);
 }
 
+/* Keep the full head in the circular crop, including on hover. */
+.hv-artist-card-premium__img,
+.hv-artist-card__img {
+	object-position: center var(--hv-portrait-y, 18%);
+}
+
+[data-artist-slug="noa-afriat"],
+[data-artist-slug="edison-lazar"],
+[data-artist-slug="kojo-alexander-green"] {
+	--hv-portrait-y: 12%;
+}
+
+[data-artist-slug="yula-bulanov-ulien"] {
+	--hv-portrait-y: 0%;
+}
+
+[data-artist-slug="vika-gorelik"] {
+	--hv-portrait-y: 5%;
+}
+
+.hv-artists-archive-premium .hv-artist-card-premium:hover .hv-artist-card-premium__media,
+.hv-artists-showcase .hv-artist-card:hover .hv-artist-card__portrait img {
+	transform: none !important;
+}
+
 .hv-js-ready .hv-artists-archive-premium .hv-artist-card-premium__img {
 	visibility: hidden;
 }

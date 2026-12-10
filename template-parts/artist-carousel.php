@@ -90,13 +90,13 @@ $interactive     = ! empty( $args['interactive'] );
 				$a_img_id     = function_exists( 'handandvision_get_artist_portrait_id' ) ? handandvision_get_artist_portrait_id( $artist_id ) : 0;
 
 				if ( $a_img_id ) {
-					$a_image_html = wp_get_attachment_image( $a_img_id, 'hv-artist', false, array( 'class' => 'hv-artist-card__img', 'loading' => 'lazy' ) );
+					$a_image_html = wp_get_attachment_image( $a_img_id, 'medium_large', false, array( 'class' => 'hv-artist-card__img', 'loading' => 'lazy' ) );
 				} else {
-					$a_image_url = get_the_post_thumbnail_url( $artist_id, 'hv-artist' );
+					$a_image_url = get_the_post_thumbnail_url( $artist_id, 'medium_large' );
 				}
 				?>
 				<article class="hv-artist-card swiper-slide">
-					<a href="<?php echo esc_url( $a_link ); ?>" class="hv-artist-card__link" data-artist-id="<?php echo esc_attr( $artist_id ); ?>">
+					<a href="<?php echo esc_url( $a_link ); ?>" class="hv-artist-card__link" data-artist-id="<?php echo esc_attr( $artist_id ); ?>" data-artist-slug="<?php echo esc_attr( get_post_field( 'post_name', $artist_id ) ); ?>">
 						<div class="hv-artist-card__portrait">
 							<?php if ( $a_image_html ) : ?>
 								<?php echo wp_kses_post( $a_image_html ); ?>
