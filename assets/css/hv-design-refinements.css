@@ -429,6 +429,7 @@ body.admin-bar .hv-single-product-editorial .hv-product-gallery {
 	.hv-home-services .hv-services-carousel .swiper-slide {
 		/* Five cards, with four 28px gaps and two 28px Swiper offsets. */
 		width: calc((100% - 168px) / 5) !important;
+		min-width: 0;
 	}
 }
 
