@@ -1635,7 +1635,7 @@
 			let anchorLeft = 0;
 			let ticking = false;
 			let isAdjusting = false;
-			let isDragging = false;
+			let activePointer = null;
 			let dragStartX = 0;
 			let dragStartLeft = 0;
 			let didDrag = false;
@@ -1686,32 +1686,32 @@
 			};
 
 			const pointerDown = function (event) {
-				if (event.button !== undefined && event.button !== 0) return;
-				isDragging = true;
+				if (!event.isPrimary || event.button !== 0) return;
+				activePointer = event.pointerId;
 				didDrag = false;
 				dragStartX = event.clientX;
 				dragStartLeft = scroller.scrollLeft;
-				scroller.classList.add("is-dragging");
-				if (event.pointerId !== undefined && scroller.setPointerCapture) {
-					scroller.setPointerCapture(event.pointerId);
-				}
 			};
 
 			const pointerMove = function (event) {
-				if (!isDragging) return;
+				if (event.pointerId !== activePointer) return;
 
 				const delta = event.clientX - dragStartX;
-				if (Math.abs(delta) > 3) {
+				if (!didDrag) {
+					if (Math.abs(delta) < 6) return;
+					// Capturing on pointerdown retargets a regular click away from the link.
 					didDrag = true;
-					event.preventDefault();
+					scroller.setPointerCapture(event.pointerId);
+					scroller.classList.add("is-dragging");
 				}
 
+				event.preventDefault();
 				scroller.scrollLeft = dragStartLeft - delta;
 			};
 
-			const pointerUp = function () {
-				if (!isDragging) return;
-				isDragging = false;
+			const pointerUp = function (event) {
+				if (event.pointerId !== activePointer) return;
+				activePointer = null;
 				scroller.classList.remove("is-dragging");
 			};
 
@@ -1730,10 +1730,11 @@
 			scroller.addEventListener("pointermove", pointerMove);
 			scroller.addEventListener("pointerup", pointerUp);
 			scroller.addEventListener("pointercancel", pointerUp);
+			scroller.addEventListener("pointerleave", pointerUp);
 			scroller.addEventListener("lostpointercapture", pointerUp);
 			scroller.addEventListener("wheel", wheelScroll, { passive: false });
 			scroller.addEventListener("click", function (event) {
-				if (!didDrag) return;
+				if (!didDrag || event.detail === 0) return;
 				event.preventDefault();
 				event.stopPropagation();
 				didDrag = false;
