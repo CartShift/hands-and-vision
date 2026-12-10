@@ -308,6 +308,7 @@ function handandvision_get_service_work_categories( $service_id, $is_hebrew ) {
 	switch ( handandvision_get_service_category( $service_id ) ) {
 		case 'digital':
 			return array(
+				'digital-art'    => 'Digital Art',
 				'album-covers'   => $is_hebrew ? 'עטיפות אלבומים' : 'Album Covers',
 				'apparel'        => $is_hebrew ? 'עיצוב לבוש' : 'Apparel Design',
 				'event-graphics' => $is_hebrew ? 'גרפיקה לאירועים' : 'Event Graphics',
