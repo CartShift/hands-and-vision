@@ -47,18 +47,11 @@ if ( $args['show_gallery'] ) {
     );
 }
 
-$show_catalog = ! $cards;
-if ( $show_catalog ) {
-    $catalog_label = $is_hebrew ? 'לכל השירותים' : 'Browse all services';
-    $cards[] = array(
-        'title' => $catalog_label,
-        'label' => $catalog_label,
-        'cover' => '',
-        'url'   => get_post_type_archive_link( 'service' ),
-    );
+if ( ! $cards ) {
+    return;
 }
 ?>
-<section id="hv-artist-services" class="hv-section hv-artist-services<?php echo $show_catalog ? ' hv-artist-services--catalog' : ''; ?>" aria-labelledby="hv-artist-services-title" dir="<?php echo $is_hebrew ? 'rtl' : 'ltr'; ?>">
+<section id="hv-artist-services" class="hv-section hv-artist-services" aria-labelledby="hv-artist-services-title" dir="<?php echo $is_hebrew ? 'rtl' : 'ltr'; ?>">
     <div class="hv-artist-services__inner">
         <header class="hv-artist-services__header">
             <h2 id="hv-artist-services-title" class="hv-headline-3">
@@ -77,13 +70,11 @@ if ( $show_catalog ) {
                         ?>
                         <article class="hv-artist-services__slide swiper-slide">
                             <<?php echo esc_html( $tag ); ?> class="hv-artist-services__card"<?php if ( $card['url'] ) : ?> href="<?php echo esc_url( $card['url'] ); ?>"<?php endif; ?><?php if ( $card['label'] !== $card['title'] ) : ?> title="<?php echo esc_attr( $card['title'] ); ?>"<?php endif; ?>>
-                                <?php if ( ! $show_catalog ) : ?>
-                                    <div class="hv-artist-services__image" aria-hidden="true">
-                                        <?php if ( $card['cover'] ) : ?>
-                                            <img src="<?php echo esc_url( $card['cover'] ); ?>" alt="" loading="lazy" decoding="async">
-                                        <?php endif; ?>
-                                    </div>
-                                <?php endif; ?>
+                                <div class="hv-artist-services__image" aria-hidden="true">
+                                    <?php if ( $card['cover'] ) : ?>
+                                        <img src="<?php echo esc_url( $card['cover'] ); ?>" alt="" loading="lazy" decoding="async">
+                                    <?php endif; ?>
+                                </div>
                                 <h3 class="hv-artist-services__name"><bdi><?php echo esc_html( $card['label'] ); ?></bdi></h3>
                             </<?php echo esc_html( $tag ); ?>>
                         </article>

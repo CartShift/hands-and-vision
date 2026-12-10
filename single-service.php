@@ -112,6 +112,28 @@ $requested_artist_id = isset( $_GET['hv_artist'] ) && is_string( $_GET['hv_artis
 if ( $requested_artist_id ) {
     $service_artist_showcase = handandvision_target_service_artist( $service_artist_showcase, $service_id, $requested_artist_id );
 }
+$requested_category = isset( $_GET['hv_work_category'] ) && is_string( $_GET['hv_work_category'] ) ? sanitize_key( wp_unslash( $_GET['hv_work_category'] ) ) : '';
+$category_label = $work_categories[ $requested_category ] ?? '';
+if ( $category_label ) {
+    foreach ( $service_artist_showcase as $key => $artist ) {
+        $projects = array_filter(
+            $artist['projects'],
+            static function ( $project ) use ( $requested_category ) {
+                return $requested_category === ( $project['category'] ?? '' );
+            }
+        );
+        if ( ! $projects ) {
+            unset( $service_artist_showcase[ $key ] );
+            continue;
+        }
+        $service_artist_showcase[ $key ]['projects'] = $projects;
+    }
+    $all_works_args = array( 'lang' => $is_hebrew ? 'he' : 'en' );
+    if ( $requested_artist_id ) {
+        $all_works_args['hv_artist'] = $requested_artist_id;
+    }
+    $all_works_url = add_query_arg( $all_works_args, get_permalink( $service_id ) ) . '#hv-service-sketch-heading';
+}
 $service_artist_sections_heading = function_exists( 'handandvision_get_service_artist_sections_heading' )
     ? handandvision_get_service_artist_sections_heading( $service_id, $is_hebrew )
     : ( $is_hebrew ? 'עבודות לפי אמן' : 'Work by Artist' );
@@ -174,12 +196,16 @@ $service_artist_sections_heading = function_exists( 'handandvision_get_service_a
     <?php endif; ?>
 
     <!-- Service Artist Sketch -->
-    <?php if ( ! empty( $service_artist_showcase ) ) : ?>
+    <?php if ( $service_artist_showcase || $category_label ) : ?>
     <section class="hv-service-sketch-section" aria-labelledby="hv-service-sketch-heading">
         <div class="hv-container">
             <header class="hv-service-sketch-header">
                 <span class="hv-service-sketch-label"><?php echo esc_html( $is_hebrew ? 'יוצרים מתוך השירות' : 'Artists in This Practice' ); ?></span>
-                <h2 id="hv-service-sketch-heading" class="hv-service-sketch-title"><?php echo esc_html( $service_artist_sections_heading ); ?></h2>
+                <h2 id="hv-service-sketch-heading" class="hv-service-sketch-title"><?php echo esc_html( $category_label ?: $service_artist_sections_heading ); ?></h2>
+                <?php if ( $category_label ) : ?>
+                    <a class="hv-service-sketch-reset" href="<?php echo esc_url( $all_works_url ); ?>"><?php echo esc_html( $is_hebrew ? 'לכל העבודות בשירות' : 'View all work in this service' ); ?></a>
+                <?php endif; ?>
+                <?php if ( $service_artist_showcase ) : ?>
                 <div class="hv-service-artist-jump" data-hv-service-artist-jump>
                     <button class="hv-service-artist-jump__button" type="button" aria-expanded="false" aria-controls="hv-service-artist-jump-list">
                         <span><?php echo esc_html( $is_hebrew ? 'בחר אמן' : 'Choose Artist' ); ?></span>
@@ -192,8 +218,12 @@ $service_artist_sections_heading = function_exists( 'handandvision_get_service_a
                         <?php endforeach; ?>
                     </div>
                 </div>
+                <?php endif; ?>
             </header>
 
+            <?php if ( ! $service_artist_showcase ) : ?>
+                <p class="hv-text-center"><?php echo esc_html( $is_hebrew ? 'עדיין אין עבודות בקטגוריה הזאת.' : 'There are no works in this category yet.' ); ?></p>
+            <?php endif; ?>
             <div class="hv-service-sketch-list">
                 <?php $service_artist_anchors = array(); ?>
                 <?php foreach ( $service_artist_showcase as $artist_index => $artist ) : ?>
@@ -225,7 +255,7 @@ $service_artist_sections_heading = function_exists( 'handandvision_get_service_a
                     <?php if ( ! empty( $artist['projects'] ) ) : ?>
                         <?php $category_options = array_intersect_key( $work_categories, array_flip( array_column( $artist['projects'], 'category' ) ) ); ?>
                         <div class="hv-service-sketch-grid" aria-label="<?php echo esc_attr( sprintf( $is_hebrew ? 'עבודות של %s' : 'Artwork by %s', $artist['name'] ) ); ?>">
-                            <?php if ( $category_options ) : ?>
+                            <?php if ( $category_options && ! $category_label ) : ?>
                                 <label class="hv-service-sketch-filter" hidden>
                                     <?php echo esc_html( $is_hebrew ? 'סינון לפי סוג עבודה' : 'Filter by work type' ); ?>
                                     <select data-hv-gallery-filter>

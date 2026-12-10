@@ -452,6 +452,41 @@
 
 			// Close menu when clicking a link
 			if (this.nav) {
+				const desktop = window.matchMedia("(min-width: 1025px)");
+				const servicesToggle = this.nav.querySelector("[data-hv-service-menu-toggle]");
+				if (servicesToggle) {
+					const item = servicesToggle.closest("li");
+					const setOpen = function (open) {
+						item.classList.toggle("submenu-open", open);
+						servicesToggle.setAttribute("aria-expanded", String(open));
+					};
+					servicesToggle.setAttribute("role", "button");
+					item.addEventListener("pointerenter", function (e) {
+						if (desktop.matches && e.pointerType === "mouse") setOpen(true);
+					});
+					item.addEventListener("pointerleave", function () {
+						if (desktop.matches && !item.contains(document.activeElement)) setOpen(false);
+					});
+					item.addEventListener("focusout", function (e) {
+						if (desktop.matches && !item.contains(e.relatedTarget)) setOpen(false);
+					});
+					item.addEventListener("keydown", function (e) {
+						if (e.key === " " && e.target === servicesToggle) {
+							e.preventDefault();
+							setOpen(!item.classList.contains("submenu-open"));
+						}
+						if (e.key === "Escape" && item.classList.contains("submenu-open")) {
+							setOpen(false);
+							servicesToggle.focus();
+						}
+					});
+					servicesToggle.addEventListener("click", function (e) {
+						if (!desktop.matches) return; // The mobile submenu uses the existing navigation handler.
+						e.preventDefault();
+						servicesToggle.focus();
+						setOpen(true);
+					});
+				}
 				this.nav.addEventListener("click", function (e) {
 					const link = e.target.closest("a");
 					if (!link || !self.nav.contains(link)) return;
@@ -476,7 +511,7 @@
 						if (!item.classList.contains("menu-item-has-children")) {
 							item.classList.add("menu-item-has-children");
 						}
-						link.setAttribute("aria-haspopup", "true");
+						if (link !== servicesToggle) link.setAttribute("aria-haspopup", "true");
 						link.setAttribute("aria-expanded", "false");
 					}
 				});

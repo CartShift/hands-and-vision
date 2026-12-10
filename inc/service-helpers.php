@@ -324,6 +324,76 @@ function handandvision_get_service_work_categories( $service_id, $is_hebrew ) {
 	}
 }
 
+function handandvision_get_published_services() {
+    static $services = null;
+    if ( null === $services ) {
+        $services = handandvision_sort_services_for_display(
+            get_posts(
+                array(
+                    'post_type'              => 'service',
+                    'post_status'            => 'publish',
+                    'posts_per_page'         => -1,
+                    'orderby'                => 'menu_order',
+                    'order'                  => 'ASC',
+                    'update_post_term_cache' => false,
+                )
+            )
+        );
+    }
+    return $services;
+}
+
+function handandvision_get_home_services_url() {
+    return add_query_arg( 'lang', handandvision_get_current_language(), home_url( '/' ) ) . '#services-heading';
+}
+
+/** Build homepage cards from the existing digital service and its work categories. */
+function handandvision_get_digital_service_home_cards( $is_hebrew ) {
+    $digital = get_page_by_path( 'digital-art', OBJECT, 'service' );
+    if ( ! $digital || 'publish' !== $digital->post_status ) {
+        foreach ( handandvision_get_published_services() as $service ) {
+            if ( 'digital' === handandvision_get_service_category( $service->ID ) ) {
+                $digital = $service;
+                break;
+            }
+        }
+    }
+    if ( ! $digital || 'publish' !== $digital->post_status ) {
+        return array();
+    }
+
+    $labels = array_intersect_key(
+        handandvision_get_service_work_categories( $digital->ID, $is_hebrew ),
+        array_flip( array( 'album-covers', 'apparel', 'event-graphics', 'branding' ) )
+    );
+    if ( ! $is_hebrew && $labels ) {
+        $labels['apparel'] = 'Apparel';
+        $labels['event-graphics'] = 'Event Cover Designs';
+        $labels['branding'] = 'Logos';
+    }
+
+    $covers = array();
+    foreach ( handandvision_get_service_artist_showcase( $digital->ID ) as $artist ) {
+        foreach ( $artist['projects'] as $project ) {
+            $category = $project['category'] ?? '';
+            if ( isset( $labels[ $category ] ) && ! isset( $covers[ $category ] ) && ! empty( $project['id'] ) && ! empty( $project['image'] ) ) {
+                $covers[ $category ] = (int) $project['id'];
+            }
+        }
+    }
+    $fallback_ids = handandvision_get_service_carousel_image_ids( $digital->ID );
+    $cards = array();
+    foreach ( $labels as $key => $label ) {
+        $cards[] = array(
+            'service_item' => $digital,
+            'img_id'       => $covers[ $key ] ?? ( $fallback_ids[0] ?? 0 ),
+            'title'        => $label,
+            'link'         => add_query_arg( array( 'lang' => $is_hebrew ? 'he' : 'en', 'hv_work_category' => $key ), get_permalink( $digital ) ) . '#hv-service-sketch-heading',
+        );
+    }
+    return $cards;
+}
+
 /**
  * Detect the object / industrial design service.
  *
@@ -603,6 +673,7 @@ function handandvision_get_service_artist_showcase( $service_id ) {
 			}
 
 			$projects[] = array(
+				'id'       => (int) ( $image['id'] ?? $image['ID'] ?? 0 ),
 				'image'    => $image['sizes']['large'] ?? $image['url'],
 				'full'     => $image['url'],
 				'alt'      => $image['alt'] ?? get_the_title( $artist_id ),

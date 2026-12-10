@@ -6094,6 +6094,23 @@ html[dir="rtl"] .hv-gallery-carousel__btn svg {
 }
 
 /* Clean collapsed submenus in the mobile header */
+.hv-nav-menu .hv-service-menu:not(.submenu-open) > .sub-menu {
+	visibility: hidden;
+}
+
+#services-heading,
+#hv-service-sketch-heading {
+	scroll-margin-top: 100px;
+}
+
+.hv-service-sketch-reset {
+	display: inline-block;
+	margin-block: 0.5rem 1rem;
+	color: var(--hv-petrol);
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
 @media (max-width: 1024px) {
 	.hv-header.menu-open .hv-nav-menu,
 	.hv-header.menu-open ul.hv-nav-menu {

@@ -222,7 +222,7 @@ function handandvision_get_singular_breadcrumb_items() {
 
     // Add post type archive link (if not a page)
     if ( $post_type !== 'page' && $post_type !== 'post' ) {
-        $archive_link = get_post_type_archive_link( $post_type );
+        $archive_link = 'service' === $post_type ? handandvision_get_home_services_url() : get_post_type_archive_link( $post_type );
 
         if ( $archive_link ) {
             $archive_label = '';

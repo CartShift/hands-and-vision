@@ -126,6 +126,7 @@ $is_hebrew = handandvision_is_hebrew();
     <?php
     $display_services = is_array( $featured_services ) ? $featured_services : array();
     $display_services = handandvision_sort_services_for_display( $display_services );
+    $digital_cards = handandvision_get_digital_service_home_cards( $is_hebrew );
     ?>
     <section class="hv-section hv-section--cream hv-home-services" aria-labelledby="services-heading">
         <div class="hv-container">
@@ -137,7 +138,7 @@ $is_hebrew = handandvision_is_hebrew();
             </header>
         </div>
 
-            <?php if ( ! empty( $display_services ) ) : ?>
+            <?php if ( $display_services || $digital_cards ) : ?>
             <div class="hv-services-carousel-bleed hv-carousel-bleed">
                 <?php
                 $services_carousel_classes = array(
@@ -191,12 +192,13 @@ $is_hebrew = handandvision_is_hebrew();
                                 )
                             );
                         endforeach;
+                        foreach ( $digital_cards as $index => $card ) {
+                            $card['index'] = count( $display_services ) + $index;
+                            get_template_part( 'template-parts/card/service-carousel-card', null, $card );
+                        }
                         ?>
                     </div>
                 </div>
-            </div>
-            <div class="hv-container hv-text-center hv-mt-8">
-                <a href="<?php echo esc_url( get_post_type_archive_link( 'service' ) ); ?>" class="hv-btn hv-btn--outline"><?php echo esc_html( $is_hebrew ? 'כל השירותים' : 'All Services' ); ?></a>
             </div>
             <?php else : ?>
             <div class="hv-container">

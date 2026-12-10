@@ -593,6 +593,7 @@ function handandvision_get_header_menu_args() {
         'menu_class'     => 'hv-nav-menu',
         'container'      => false,
         'fallback_cb'    => 'handandvision_default_menu',
+        'hv_header_menu' => true,
     );
 
     $menu_name = handandvision_is_hebrew() ? 'Main he Menu' : 'EN main menu';
@@ -619,7 +620,7 @@ function handandvision_default_menu() {
         <?php else : ?>
             <li><a href="<?php echo esc_url( home_url( '/shop' ) ); ?>"><?php echo esc_html( $is_hebrew ? 'אוסף' : 'COLLECTION' ); ?></a></li>
         <?php endif; ?>
-        <li><a href="<?php echo esc_url( get_post_type_archive_link( 'service' ) ); ?>"><?php echo esc_html( $is_hebrew ? 'שירותים' : 'SERVICES' ); ?></a></li>
+        <li class="menu-item-has-children hv-service-menu"><?php echo handandvision_service_menu_markup(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the helper. ?></li>
         <li><a href="<?php echo esc_url( get_post_type_archive_link( 'artist' ) ); ?>"><?php echo esc_html( $is_hebrew ? 'אמנים' : 'ARTISTS' ); ?></a></li>
         <li><a href="<?php echo esc_url( handandvision_get_gallery_navigation_url() ); ?>"><?php echo esc_html( $is_hebrew ? 'גלריית אמנות' : 'ART GALLERY' ); ?></a></li>
         <li><a href="<?php echo esc_url( handandvision_get_contact_url() ); ?>"><?php echo esc_html( $is_hebrew ? 'צור קשר' : 'CONTACT' ); ?></a></li>
@@ -722,6 +723,80 @@ function handandvision_replace_gallery_menu_item( $items ) {
     return $items;
 }
 add_filter( 'wp_nav_menu_objects', 'handandvision_replace_gallery_menu_item' );
+
+/** Use the existing Services position with current service permalinks. */
+function handandvision_update_header_service_menu( $items, $args ) {
+    if ( empty( $args->hv_header_menu ) ) {
+        return $items;
+    }
+
+    $archive_path = untrailingslashit( (string) wp_parse_url( get_post_type_archive_link( 'service' ), PHP_URL_PATH ) );
+    $site_host = wp_parse_url( home_url(), PHP_URL_HOST );
+    $service_menu_id = 0;
+    foreach ( $items as $item ) {
+        $item_host = wp_parse_url( $item->url, PHP_URL_HOST );
+        $item_path = untrailingslashit( (string) wp_parse_url( $item->url, PHP_URL_PATH ) );
+        if ( ! $item->menu_item_parent && $archive_path && $archive_path === $item_path && ( ! $item_host || $item_host === $site_host ) ) {
+            $service_menu_id = (int) $item->ID;
+            $item->classes[] = 'hv-service-menu';
+            $item->classes[] = 'menu-item-has-children';
+            break;
+        }
+    }
+    if ( ! $service_menu_id ) {
+        return $items;
+    }
+
+    $items_by_id = array_column( $items, null, 'ID' );
+    return array_filter(
+        $items,
+        static function ( $item ) use ( $items_by_id, $service_menu_id ) {
+            $parent = (int) $item->menu_item_parent;
+            while ( $parent && isset( $items_by_id[ $parent ] ) ) {
+                if ( $service_menu_id === $parent ) {
+                    return false;
+                }
+                $parent = (int) $items_by_id[ $parent ]->menu_item_parent;
+            }
+            return true;
+        }
+    );
+}
+add_filter( 'wp_nav_menu_objects', 'handandvision_update_header_service_menu', 20, 2 );
+
+function handandvision_render_header_service_menu( $output, $item, $depth, $args ) {
+    if ( ! empty( $args->hv_header_menu ) && in_array( 'hv-service-menu', $item->classes, true ) ) {
+        return handandvision_service_menu_markup();
+    }
+    return $output;
+}
+add_filter( 'walker_nav_menu_start_el', 'handandvision_render_header_service_menu', 10, 4 );
+
+function handandvision_service_menu_markup() {
+    $is_hebrew = handandvision_is_hebrew();
+    $lang = $is_hebrew ? 'he' : 'en';
+    $gallery_id = handandvision_get_art_gallery_service_id();
+    $services = handandvision_get_published_services();
+    ob_start();
+    ?>
+    <a href="<?php echo esc_url( handandvision_get_home_services_url() ); ?>" data-hv-service-menu-toggle aria-controls="hv-service-menu-links"><?php echo esc_html( $is_hebrew ? 'שירותים' : 'SERVICES' ); ?></a>
+    <ul class="sub-menu" id="hv-service-menu-links">
+        <?php foreach ( $services as $service ) : ?>
+            <?php if ( (int) $service->ID === (int) $gallery_id ) { continue; } ?>
+            <li><a href="<?php echo esc_url( add_query_arg( 'lang', $lang, get_permalink( $service ) ) ); ?>"><?php echo esc_html( handandvision_get_service_display_title( $service->ID, $is_hebrew ) ); ?></a></li>
+        <?php endforeach; ?>
+    </ul>
+    <?php
+    return ob_get_clean();
+}
+
+/** Send bookmarks to the existing service cards on the homepage. */
+function handandvision_redirect_legacy_services() {
+    if ( ( is_post_type_archive( 'service' ) || is_page( 'services' ) ) && wp_safe_redirect( handandvision_get_home_services_url(), 301 ) ) {
+        exit;
+    }
+}
+add_action( 'template_redirect', 'handandvision_redirect_legacy_services' );
 
 /** Keep old gallery links working after the gallery moves to a service. */
 function handandvision_redirect_legacy_gallery() {
