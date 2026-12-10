@@ -347,23 +347,23 @@ function handandvision_get_home_services_url() {
     return add_query_arg( 'lang', handandvision_get_current_language(), home_url( '/' ) ) . '#services-heading';
 }
 
-/** Build homepage cards from the existing digital service and its work categories. */
-function handandvision_get_digital_service_home_cards( $is_hebrew ) {
+/** Find the published service used by the digital category cards. */
+function handandvision_get_digital_home_service() {
     $digital = get_page_by_path( 'digital-art', OBJECT, 'service' );
-    if ( ! $digital || 'publish' !== $digital->post_status ) {
-        foreach ( handandvision_get_published_services() as $service ) {
-            if ( 'digital' === handandvision_get_service_category( $service->ID ) ) {
-                $digital = $service;
-                break;
-            }
+    if ( $digital && 'publish' === $digital->post_status ) {
+        return $digital;
+    }
+    foreach ( handandvision_get_published_services() as $service ) {
+        if ( 'digital' === handandvision_get_service_category( $service->ID ) ) {
+            return $service;
         }
     }
-    if ( ! $digital || 'publish' !== $digital->post_status ) {
-        return array();
-    }
+    return null;
+}
 
+function handandvision_get_digital_home_card_labels( $service_id, $is_hebrew ) {
     $labels = array_intersect_key(
-        handandvision_get_service_work_categories( $digital->ID, $is_hebrew ),
+        handandvision_get_service_work_categories( $service_id, $is_hebrew ),
         array_flip( array( 'album-covers', 'apparel', 'event-graphics', 'branding' ) )
     );
     if ( ! $is_hebrew && $labels ) {
@@ -371,8 +371,27 @@ function handandvision_get_digital_service_home_cards( $is_hebrew ) {
         $labels['event-graphics'] = 'Event Cover Designs';
         $labels['branding'] = 'Logos';
     }
+    return $labels;
+}
 
+function handandvision_get_digital_home_cover_field_name( $category ) {
+    return 'service_home_cover_' . str_replace( '-', '_', $category );
+}
+
+/** Build homepage cards from the existing digital service and its work categories. */
+function handandvision_get_digital_service_home_cards( $is_hebrew ) {
+    $digital = handandvision_get_digital_home_service();
+    if ( ! $digital ) {
+        return array();
+    }
+    $labels = handandvision_get_digital_home_card_labels( $digital->ID, $is_hebrew );
     $covers = array();
+    foreach ( $labels as $key => $label ) {
+        $cover_id = (int) get_post_meta( $digital->ID, handandvision_get_digital_home_cover_field_name( $key ), true );
+        if ( $cover_id && wp_attachment_is_image( $cover_id ) && wp_get_attachment_image_url( $cover_id, 'medium_large' ) ) {
+            $covers[ $key ] = $cover_id;
+        }
+    }
     foreach ( handandvision_get_service_artist_showcase( $digital->ID ) as $artist ) {
         foreach ( $artist['projects'] as $project ) {
             $category = $project['category'] ?? '';

@@ -278,3 +278,46 @@ function handandvision_register_acf_service_fields() {
     ) );
 }
 add_action( 'acf/init', 'handandvision_register_acf_service_fields' );
+
+/** Allow an editor to choose the covers of the four digital cards on the homepage. */
+function handandvision_register_digital_home_cover_fields() {
+    if ( ! function_exists( 'acf_add_local_field_group' ) ) {
+        return;
+    }
+    $service = handandvision_get_digital_home_service();
+    if ( ! $service ) {
+        return;
+    }
+
+    $fields = array();
+    foreach ( handandvision_get_digital_home_card_labels( $service->ID, true ) as $category => $label ) {
+        $name = handandvision_get_digital_home_cover_field_name( $category );
+        $fields[] = array(
+            'key'           => 'field_' . $name,
+            'name'          => $name,
+            'label'         => $label,
+            'type'          => 'image',
+            'return_format' => 'id',
+            'preview_size'  => 'medium',
+            'wrapper'       => array( 'width' => '50' ),
+            'instructions'  => 'בחירת תמונת הכרטיס בקרוסלת השירותים בדף הבית. אם השדה ריק, התמונה נבחרת אוטומטית.',
+        );
+    }
+
+    acf_add_local_field_group( array(
+        'key'        => 'group_service_digital_home_covers',
+        'title'      => 'תמונות לקרוסלת השירותים בדף הבית',
+        'fields'     => $fields,
+        'location'   => array(
+            array(
+                array(
+                    'param'    => 'post',
+                    'operator' => '==',
+                    'value'    => (string) $service->ID,
+                ),
+            ),
+        ),
+        'position'  => 'normal',
+    ) );
+}
+add_action( 'acf/init', 'handandvision_register_digital_home_cover_fields' );
