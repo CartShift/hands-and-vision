@@ -3819,39 +3819,14 @@ body.hv-hero-layout-page #primary > .hv-hero:first-child {
 	margin-bottom: 0;
 }
 
-/* Subtle watermark — H&V monogram */
-.hv-homepage-editorial .hv-home-intro::before {
-	content: "H";
-	position: absolute;
-	top: 50%;
-	inset-inline-start: 6%;
-	transform: translateY(-50%);
-	font-family: var(--hv-font-heading);
-	font-size: clamp(12rem, 22vw, 22rem);
-	font-weight: 200;
-	color: var(--hv-petrol);
-	opacity: 0.04;
-	letter-spacing: -0.05em;
-	pointer-events: none;
-	z-index: 0;
-	line-height: 1;
-}
+@media (min-width: 1025px) {
+	.hv-homepage-editorial .hv-home-intro .hv-container--narrow {
+		max-width: min(92vw, 1180px) !important;
+	}
 
-.hv-homepage-editorial .hv-home-intro::after {
-	content: "V";
-	position: absolute;
-	top: 50%;
-	inset-inline-end: 6%;
-	transform: translateY(-50%);
-	font-family: var(--hv-font-heading);
-	font-size: clamp(12rem, 22vw, 22rem);
-	font-weight: 200;
-	color: var(--hv-petrol);
-	opacity: 0.04;
-	letter-spacing: -0.05em;
-	pointer-events: none;
-	z-index: 0;
-	line-height: 1;
+	.hv-homepage-editorial .hv-home-intro .hv-intro-statement {
+		max-width: none;
+	}
 }
 
 /* Section backgrounds — refine to cream system */
@@ -3977,12 +3952,6 @@ body.hv-hero-layout-page #primary > .hv-hero:first-child {
 
 /* Responsive ----------------------------------------------- */
 @media (max-width: 768px) {
-	.hv-homepage-editorial .hv-home-intro::before,
-	.hv-homepage-editorial .hv-home-intro::after {
-		font-size: 14rem;
-		opacity: 0.03;
-	}
-
 	.hv-home-section-header__eyebrow,
 	.hv-home-intro__eyebrow {
 		font-size: 0.68rem;
