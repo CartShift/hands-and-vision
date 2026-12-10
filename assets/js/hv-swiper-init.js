@@ -202,11 +202,19 @@
 		const servicesCarousel = document.querySelector(".hv-services-carousel");
 		if (servicesCarousel && !initializedSwipers.has(servicesCarousel)) {
 			const servicesTrackDir = getCurrentLanguage() === "en" ? "ltr" : "rtl";
+			const controls = servicesCarousel.parentElement.querySelector(".hv-home-services__controls");
+			const prevEl = controls?.querySelector(".hv-home-services__arrow--prev");
+			const nextEl = controls?.querySelector(".hv-home-services__arrow--next");
 			enforceServicesDirection(servicesCarousel, servicesTrackDir);
 
 			initSwiper(".hv-services-carousel", {
 				loop: false,
-				speed: 600,
+				speed: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 600,
+				navigation: { prevEl, nextEl },
+				a11y: {
+					prevSlideMessage: prevEl?.getAttribute("aria-label"),
+					nextSlideMessage: nextEl?.getAttribute("aria-label")
+				},
 				grabCursor: true,
 				rtl: servicesTrackDir === "rtl",
 				initialSlide: 0,

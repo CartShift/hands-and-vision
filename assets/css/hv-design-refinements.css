@@ -337,6 +337,55 @@ body.admin-bar .hv-single-product-editorial .hv-product-gallery {
 	padding-inline: clamp(12px, 3vw, 32px);
 }
 
+.hv-home-services__controls {
+	display: none;
+}
+
+.hv-home-services .hv-services-carousel-bleed:has(.swiper-initialized) .hv-home-services__controls {
+	display: flex;
+	justify-content: flex-end;
+	gap: 10px;
+	padding-inline: clamp(20px, 4vw, 48px);
+	margin-block-end: 12px;
+}
+
+.hv-home-services button.hv-home-services__arrow {
+	display: inline-grid;
+	place-items: center;
+	inline-size: 48px;
+	block-size: 48px;
+	padding: 0;
+	border: 1px solid var(--hv-petrol);
+	border-radius: 50%;
+	background: var(--hv-petrol);
+	color: var(--hv-white);
+	font-size: 1.55rem;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.hv-home-services button.hv-home-services__arrow:hover:not(:disabled),
+.hv-home-services button.hv-home-services__arrow:focus-visible {
+	background: var(--hv-white);
+	color: var(--hv-petrol);
+}
+
+.hv-home-services button.hv-home-services__arrow:focus-visible {
+	outline: 2px solid var(--hv-petrol);
+	outline-offset: 3px;
+}
+
+.hv-home-services button.hv-home-services__arrow:disabled {
+	background: transparent;
+	opacity: 0.55;
+	color: var(--hv-petrol);
+	cursor: default;
+}
+
+.hv-home-services button.hv-home-services__arrow.swiper-button-lock {
+	display: none;
+}
+
 .hv-services-carousel {
 	display: block !important;
 	padding: 8px 0 24px;

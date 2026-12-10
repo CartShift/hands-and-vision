@@ -140,6 +140,14 @@ $is_hebrew = handandvision_is_hebrew();
 
             <?php if ( $display_services || $digital_cards ) : ?>
             <div class="hv-services-carousel-bleed hv-carousel-bleed">
+                <div class="hv-home-services__controls">
+                    <button type="button" class="hv-home-services__arrow hv-home-services__arrow--prev" aria-controls="hv-home-services-track" aria-label="<?php echo esc_attr( $is_hebrew ? 'לשירות הקודם' : 'Previous service' ); ?>">
+                        <span aria-hidden="true"><?php echo $is_hebrew ? '→' : '←'; ?></span>
+                    </button>
+                    <button type="button" class="hv-home-services__arrow hv-home-services__arrow--next" aria-controls="hv-home-services-track" aria-label="<?php echo esc_attr( $is_hebrew ? 'לשירות הבא' : 'Next service' ); ?>">
+                        <span aria-hidden="true"><?php echo $is_hebrew ? '←' : '→'; ?></span>
+                    </button>
+                </div>
                 <?php
                 $services_carousel_classes = array(
                     'hv-services-carousel',
@@ -149,7 +157,7 @@ $is_hebrew = handandvision_is_hebrew();
                 );
                 $services_track_dir = $is_hebrew ? 'rtl' : 'ltr';
                 ?>
-                <div class="<?php echo esc_attr( implode( ' ', $services_carousel_classes ) ); ?>" dir="<?php echo esc_attr( $services_track_dir ); ?>" data-hv-track-dir="<?php echo esc_attr( $services_track_dir ); ?>">
+                <div id="hv-home-services-track" class="<?php echo esc_attr( implode( ' ', $services_carousel_classes ) ); ?>" dir="<?php echo esc_attr( $services_track_dir ); ?>" data-hv-track-dir="<?php echo esc_attr( $services_track_dir ); ?>">
                     <div class="swiper-wrapper">
                         <?php
                         foreach ( $display_services as $i => $service_item ) :
