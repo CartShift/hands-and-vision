@@ -425,9 +425,10 @@ body.admin-bar .hv-single-product-editorial .hv-product-gallery {
 	}
 }
 
-@media (min-width: 1200px) {
-	.hv-services-carousel .swiper-slide {
-		width: min(300px, 22vw) !important;
+@media (min-width: 1025px) {
+	.hv-home-services .hv-services-carousel .swiper-slide {
+		/* Five cards, with four 28px gaps and two 28px Swiper offsets. */
+		width: calc((100% - 168px) / 5) !important;
 	}
 }
 
@@ -2346,6 +2347,20 @@ html[dir="rtl"] .hv-gallery-carousel__btn svg {
 	.hv-artist-services__carousel:not(.swiper-initialized) .swiper-wrapper {
 		grid-auto-columns: calc((100% - 48px) / 3);
 		gap: 24px;
+	}
+}
+
+@media (min-width: 1025px) {
+	.hv-artist-services__inner {
+		max-inline-size: 1680px;
+	}
+
+	.hv-artist-services__rail {
+		max-inline-size: none;
+	}
+
+	.hv-artist-services__carousel:not(.swiper-initialized) .swiper-wrapper {
+		grid-auto-columns: calc((100% - 96px) / 5);
 	}
 }
 

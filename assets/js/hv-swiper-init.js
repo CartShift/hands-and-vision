@@ -234,10 +234,10 @@
 						slidesOffsetBefore: 36,
 						slidesOffsetAfter: 88
 					},
-					1200: {
+					1025: {
 						spaceBetween: 28,
-						slidesOffsetBefore: 44,
-						slidesOffsetAfter: 96
+						slidesOffsetBefore: 28,
+						slidesOffsetAfter: 28
 					}
 				},
 				on: {
@@ -291,10 +291,12 @@
 				image.addEventListener("error", hideBrokenImage, { once: true });
 				if (image.complete && !image.naturalWidth) hideBrokenImage();
 			});
+			const canLoop = artistServices.hasAttribute("data-hv-loop-services");
+			const serviceCount = artistServices.querySelectorAll(".swiper-slide").length;
 			initSwiper(".hv-artist-services__carousel", {
 				slidesPerView: 1.5,
 				spaceBetween: 14,
-				loop: artistServices.hasAttribute("data-hv-loop-services"),
+				loop: canLoop,
 				centerInsufficientSlides: true,
 				speed: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 320,
 				navigation: { nextEl, prevEl },
@@ -303,8 +305,9 @@
 					prevSlideMessage: prevEl?.getAttribute("aria-label")
 				},
 				breakpoints: {
-					768: { slidesPerView: 2.5, spaceBetween: 20 },
-					1024: { slidesPerView: 3, spaceBetween: 24 }
+					768: { slidesPerView: 2.5, spaceBetween: 20, loop: canLoop },
+					1024: { slidesPerView: 3, spaceBetween: 24, loop: canLoop },
+					1025: { slidesPerView: 5, spaceBetween: 24, loop: canLoop && serviceCount > 5 }
 				}
 			});
 		}
