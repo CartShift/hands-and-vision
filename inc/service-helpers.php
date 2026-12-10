@@ -245,16 +245,28 @@ function handandvision_get_gallery_navigation_url() {
  * Pick the first usable service image, including on local imports with missing uploads.
  *
  * @param int $service_id Service post ID.
+ * @param int $artist_id Optional artist whose card is being displayed.
  * @return string
  */
-function handandvision_get_artist_service_cover( $service_id ) {
+function handandvision_get_artist_service_cover( $service_id, $artist_id = 0 ) {
     $uploads = wp_get_upload_dir();
     $check_local_file = in_array( wp_parse_url( home_url(), PHP_URL_HOST ), array( 'localhost', '127.0.0.1', '[::1]' ), true )
         || in_array( wp_get_environment_type(), array( 'local', 'development' ), true );
     $upload_path = trailingslashit( (string) wp_parse_url( $uploads['baseurl'], PHP_URL_PATH ) );
     $upload_host = wp_parse_url( $uploads['baseurl'], PHP_URL_HOST );
 
-    foreach ( handandvision_get_service_carousel_image_ids( $service_id ) as $image_id ) {
+    $image_ids = handandvision_get_service_carousel_image_ids( $service_id );
+    if ( $artist_id ) {
+        $artist_ids = array_map( 'absint', handandvision_get_artist_translation_ids( $artist_id ) );
+        foreach ( handandvision_get_service_artist_sections_meta( $service_id ) as $section ) {
+            if ( ! empty( $section['cover_id'] ) && in_array( (int) ( $section['artist_id'] ?? 0 ), $artist_ids, true ) ) {
+                array_unshift( $image_ids, (int) $section['cover_id'] );
+                break;
+            }
+        }
+    }
+
+    foreach ( $image_ids as $image_id ) {
         foreach ( array( 'medium_large', 'full' ) as $size ) {
             $url = wp_get_attachment_image_url( $image_id, $size );
             if ( ! $url ) {

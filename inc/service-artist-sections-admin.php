@@ -191,6 +191,8 @@ function handandvision_render_service_artist_section_row( $index, $section, $art
 	$artwork_ids = isset( $section['artwork_ids'] ) && is_array( $section['artwork_ids'] ) ? array_values( array_filter( array_map( 'absint', $section['artwork_ids'] ) ) ) : array();
 	$deeper_text = isset( $section['deeper_text'] ) ? (string) $section['deeper_text'] : '';
 	$artwork_categories = $section['artwork_categories'] ?? array();
+	$cover_id    = absint( $section['cover_id'] ?? 0 );
+	$cover_url   = $cover_id ? wp_get_attachment_image_url( $cover_id, 'medium' ) : '';
 	?>
 	<div class="hv-service-admin-section" data-hv-artist-section>
 		<div class="hv-service-admin-section__header">
@@ -219,6 +221,15 @@ function handandvision_render_service_artist_section_row( $index, $section, $art
 				<?php endforeach; ?>
 			</select>
 		</label>
+		<div class="hv-service-admin-field" data-hv-artist-cover>
+			<span>תמונת הכרטיס בעמוד האמן</span>
+			<input type="hidden" name="hv_service_artist_sections[<?php echo esc_attr( $index ); ?>][cover_id]" value="<?php echo esc_attr( $cover_id ); ?>" data-hv-artist-cover-id>
+			<img class="hv-service-admin-cover-preview" alt="" data-hv-artist-cover-preview <?php if ( $cover_url ) : ?>src="<?php echo esc_url( $cover_url ); ?>"<?php else : ?>hidden<?php endif; ?>>
+			<div>
+				<button type="button" class="button" data-hv-select-artist-cover>בחרי תמונת כרטיס</button>
+				<button type="button" class="button-link-delete" data-hv-remove-artist-cover <?php disabled( ! $cover_id ); ?>>אפסי לתמונת השירות</button>
+			</div>
+		</div>
 
 		<?php if ( $categories ) : ?>
 			<?php $counts = array_count_values( $artwork_categories ); ?>
@@ -362,6 +373,10 @@ function handandvision_save_service_artist_sections( $post_id ) {
 			'artwork_ids'  => $ids,
 			'deeper_text'  => isset( $raw_section['deeper_text'] ) ? sanitize_text_field( $raw_section['deeper_text'] ) : '',
 		);
+		$cover_id = absint( $raw_section['cover_id'] ?? 0 );
+		if ( $cover_id && wp_attachment_is_image( $cover_id ) ) {
+			$section['cover_id'] = $cover_id;
+		}
 		if ( $categories && isset( $raw_section['artwork_categories'] ) && is_string( $raw_section['artwork_categories'] ) ) {
 			$submitted = (array) json_decode( $raw_section['artwork_categories'], true );
 			$section['artwork_categories'] = array();

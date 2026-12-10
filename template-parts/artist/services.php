@@ -31,7 +31,7 @@ foreach ( $services as $service ) {
     $cards[]  = array(
         'title' => $title,
         'label' => $hebrew_labels[ $category ] ?? preg_split( '/\s+[–—-]\s+/u', $title, 2 )[0],
-        'cover' => handandvision_get_artist_service_cover( $service_id ),
+        'cover' => handandvision_get_artist_service_cover( $service_id, $artist_id ),
         'url'   => $service_url . '#' . handandvision_get_service_artist_anchor( $artist_id ),
     );
 }

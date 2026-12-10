@@ -187,6 +187,32 @@
 		}
 	});
 
+	$(document).on('click', '[data-hv-select-artist-cover]', function () {
+		var $cover = $(this).closest('[data-hv-artist-cover]');
+		var frame = wp.media({
+			title: 'בחירת תמונת כרטיס בעמוד האמן',
+			button: { text: 'בחרי תמונת כרטיס' },
+			library: { type: 'image' },
+			multiple: false
+		});
+
+		frame.on('select', function () {
+			var attachment = frame.state().get('selection').first().toJSON();
+			$cover.find('[data-hv-artist-cover-id]').val(attachment.id).trigger('change');
+			$cover.find('[data-hv-artist-cover-preview]').attr('src', attachment.sizes?.medium?.url || attachment.url).prop('hidden', false);
+			$cover.find('[data-hv-remove-artist-cover]').prop('disabled', false);
+		});
+		frame.open();
+	});
+
+	$(document).on('click', '[data-hv-remove-artist-cover]', function () {
+		var $cover = $(this).closest('[data-hv-artist-cover]');
+		$cover.find('[data-hv-artist-cover-id]').val('').trigger('change');
+		$cover.find('[data-hv-artist-cover-preview]').removeAttr('src').prop('hidden', true);
+		$(this).prop('disabled', true);
+		$cover.find('[data-hv-select-artist-cover]').trigger('focus');
+	});
+
 	$(document).on('click', '[data-hv-select-image]', function () {
 		var $slot = $(this).closest('[data-hv-image-slot]');
 		var frame = wp.media({
