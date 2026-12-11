@@ -307,6 +307,7 @@ if ( class_exists( 'WooCommerce' ) ) {
 
 // AJAX Handlers (depends on language functions)
 require_once ASTRA_THEME_DIR . 'inc/ajax-handlers/contact-form.php';
+require_once ASTRA_THEME_DIR . 'inc/community-signup.php';
 
 // Gallery Helpers
 require_once ASTRA_THEME_DIR . 'inc/gallery-helpers.php';

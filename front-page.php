@@ -221,6 +221,7 @@ $gallery_items = handandvision_get_home_gallery_images();
     ?>
 
     <?php get_template_part( 'template-parts/gallery/gallery-carousel', null, array( 'items' => $gallery_items ) ); ?>
+    <?php get_template_part( 'template-parts/community-signup' ); ?>
 
     <section class="hv-cta-section hv-home-cta">
         <div class="hv-container hv-text-center">
