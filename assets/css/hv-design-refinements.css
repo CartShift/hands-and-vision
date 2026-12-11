@@ -3983,6 +3983,19 @@ body.hv-hero-layout-page #primary > .hv-hero:first-child {
 	color: var(--hv-petrol);
 }
 
+.hv-privacy-policy {
+	max-inline-size: 52rem;
+	line-height: 1.8;
+}
+
+.hv-privacy-policy section {
+	margin-block-start: clamp(24px, 4vw, 40px);
+}
+
+.hv-privacy-policy a {
+	text-decoration: underline;
+}
+
 @media (max-width: 560px) {
 	.hv-home-community__form {
 		grid-template-columns: minmax(0, 1fr);

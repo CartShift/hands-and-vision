@@ -88,6 +88,7 @@ get_template_part( 'template-parts/hero/page-hero', null, array(
                                     <option value="consult"><?php echo esc_html( handandvision_is_hebrew() ? 'ייעוץ אמנותי' : 'Artistic Consultancy' ); ?></option>
                                     <option value="exhibition"><?php echo esc_html( handandvision_is_hebrew() ? 'תערוכה / שיתוף פעולה' : 'Exhibition / Collaboration' ); ?></option>
                                     <option value="artist"><?php echo esc_html( handandvision_is_hebrew() ? 'הגשת פורטפוליו' : 'Portfolio Submission' ); ?></option>
+                                    <option value="privacy"><?php echo esc_html( handandvision_is_hebrew() ? 'פרטיות והסרה מדיוור' : 'Privacy and unsubscribe' ); ?></option>
                                     <option value="other"><?php echo esc_html( handandvision_is_hebrew() ? 'אחר' : 'Other' ); ?></option>
                                 </select>
                             </div>

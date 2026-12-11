@@ -90,6 +90,12 @@ function handandvision_is_hebrew() {
     return handandvision_get_current_language() === 'he';
 }
 
+/** Preserve the active language in the site's privacy-policy links. */
+function handandvision_localize_privacy_policy_url( $url ) {
+    return $url && ! is_admin() ? add_query_arg( 'lang', handandvision_get_current_language(), $url ) : $url;
+}
+add_filter( 'privacy_policy_url', 'handandvision_localize_privacy_policy_url' );
+
 /**
  * Set html dir and body class from current language so RTL/LTR matches viewed language.
  *
@@ -141,6 +147,10 @@ add_filter( 'body_class', 'handandvision_body_class_rtl' );
  */
 function handandvision_get_curated_title() {
     $is_hebrew = handandvision_is_hebrew();
+
+    if ( is_privacy_policy() ) {
+        return $is_hebrew ? 'מדיניות פרטיות' : 'Privacy Policy';
+    }
 
     if ( is_post_type_archive( 'artist' ) ) {
         return $is_hebrew ? 'האמנים שלנו' : 'Our Artists';
