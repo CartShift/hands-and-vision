@@ -1475,8 +1475,17 @@ body.hv-hero-layout-page #primary > .hv-hero:first-child {
 		margin-bottom: 0;
 	}
 
-	.home .hv-hero-video__scroll {
-		bottom: clamp(76px, 12svh, 112px);
+	.hv-homepage .hv-hero-video {
+		flex-direction: column;
+		height: auto;
+		min-height: max(520px, 100svh);
+		padding-block-end: 24px;
+	}
+
+	.hv-homepage .hv-hero-video__scroll {
+		position: static;
+		transform: none;
+		animation: none;
 	}
 
 	.hv-services-main-title {
@@ -3830,14 +3839,6 @@ body.hv-hero-layout-page #primary > .hv-hero:first-child {
 	margin: 0 0 clamp(20px, 3vw, 28px) !important;
 	line-height: 1.08;
 	text-wrap: balance;
-}
-
-.hv-home-intro__rule {
-	display: block;
-	width: 36px;
-	height: 1px;
-	background: var(--hv-lilac);
-	margin: 0 auto clamp(20px, 3vw, 28px);
 }
 
 .hv-homepage-editorial .hv-home-intro .hv-intro-statement {

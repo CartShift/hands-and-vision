@@ -114,7 +114,6 @@ $gallery_items = handandvision_get_home_gallery_images();
     <section class="hv-section hv-section--white hv-home-intro" aria-labelledby="intro-heading">
         <div class="hv-container hv-container--narrow hv-text-center">
             <h2 id="intro-heading" class="hv-headline-2 hv-animate hv-home-intro__title"><?php echo esc_html( $is_hebrew ? 'מי אנחנו' : 'Who We Are' ); ?></h2>
-            <span class="hv-home-intro__rule" aria-hidden="true"></span>
             <div class="hv-intro-statement hv-animate hv-home-intro__body"><?php echo wp_kses_post( $intro_text ); ?></div>
         </div>
     </section>
