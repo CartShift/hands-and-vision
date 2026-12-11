@@ -1484,6 +1484,7 @@ body.hv-hero-layout-page #primary > .hv-hero:first-child {
 
 	.hv-homepage .hv-hero-video__scroll {
 		position: static;
+		margin-block-start: 20px;
 		transform: none;
 		animation: none;
 	}
