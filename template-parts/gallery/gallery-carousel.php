@@ -18,9 +18,6 @@ if ( empty( $items ) ) {
 <section class="hv-section hv-section--dark hv-gallery-carousel-section hv-home-gallery" aria-labelledby="gallery-heading">
 	<div class="hv-container">
 		<header class="hv-section-header hv-text-center hv-animate hv-home-section-header hv-home-section-header--dark">
-			<span class="hv-home-section-header__eyebrow hv-home-section-header__eyebrow--light">
-				<span class="hv-home-section-header__label"><?php echo esc_html( handandvision_is_hebrew() ? 'מהאוסף' : 'From the Collection' ); ?></span>
-			</span>
 			<h2 id="gallery-heading" class="hv-headline-2 hv-text-white"><?php echo esc_html( handandvision_is_hebrew() ? 'גלריית אמנות' : 'Art Gallery' ); ?></h2>
 		</header>
 	</div>
