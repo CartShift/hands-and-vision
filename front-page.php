@@ -51,7 +51,7 @@ if ( empty( $featured_artists ) ) {
 	) );
 }
 
-$gallery_items = handandvision_get_home_gallery_images( $front_page_id );
+$gallery_items = handandvision_get_home_gallery_images();
 
 ?>
 

@@ -9,11 +9,7 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	return;
 }
-$items = isset( $args['items'] ) && is_array( $args['items'] ) ? $args['items'] : ( function_exists( 'handandvision_get_home_gallery_images' ) ? handandvision_get_home_gallery_images( (int) get_option( 'page_on_front' ) ?: get_the_ID() ) : array() );
-
-if ( empty( $items ) ) {
-	return;
-}
+$items = isset( $args['items'] ) && is_array( $args['items'] ) ? $args['items'] : handandvision_get_home_gallery_images();
 ?>
 <section class="hv-section hv-section--dark hv-gallery-carousel-section hv-home-gallery" aria-labelledby="gallery-heading">
 	<div class="hv-container">
@@ -22,6 +18,7 @@ if ( empty( $items ) ) {
 		</header>
 	</div>
 
+	<?php if ( $items ) : ?>
 	<div class="hv-gallery-carousel-bleed hv-carousel-bleed">
 		<div id="hv-home-gallery-track" class="hv-gallery-carousel swiper">
 		<?php get_template_part( 'template-parts/carousel-arrows', null, array(
@@ -61,6 +58,7 @@ if ( empty( $items ) ) {
 		</div>
 	</div>
 
+	<?php endif; ?>
 	<div class="hv-container hv-text-center hv-mt-12">
 		<a href="<?php echo esc_url( handandvision_get_gallery_navigation_url() ); ?>" class="hv-btn hv-btn--outline-light"><?php echo esc_html( handandvision_is_hebrew() ? 'לגלריה המלאה' : 'Full Gallery' ); ?></a>
 	</div>

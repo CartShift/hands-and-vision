@@ -705,7 +705,6 @@ function handandvision_get_service_artist_showcase( $service_id ) {
 		$showcase[] = array(
 			'id'          => $artist_id,
 			'name'        => handandvision_strip_dashes_from_copy( get_the_title( $artist_id ) ),
-			'home_gallery_image_id' => absint( $section['home_gallery_image_id'] ?? 0 ),
 			'link'        => get_permalink( $artist_id ),
 			'portrait'    => handandvision_get_service_artist_portrait_url( $artist_id ),
 			'deeper_text' => handandvision_strip_dashes_from_copy( (string) ( $section['deeper_text'] ?? '' ) ),

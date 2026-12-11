@@ -9,90 +9,42 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-function handandvision_get_home_gallery_images( $front_page_id = 0 ) {
-	$art_gallery_id = handandvision_get_art_gallery_service_id();
-	if ( $art_gallery_id ) {
-		$items         = array();
-		$selected      = array();
-		$selected_urls = array();
-		foreach ( handandvision_get_service_artist_showcase( $art_gallery_id ) as $artist ) {
-			$artist_id = $artist['id'];
-			$image_id  = $artist['home_gallery_image_id'] ?? 0;
-			if ( $image_id && ! isset( $selected[ $artist_id ] ) && wp_attachment_is_image( $image_id ) && 'publish' === get_post_status( $artist_id ) && ! get_post_field( 'post_password', $artist_id ) ) {
-				$url = wp_get_attachment_image_url( $image_id, 'full' );
-				if ( $url ) {
-					$selected[ $artist_id ] = array(
-						'id'      => $image_id,
-						'url'     => $url,
-						'title'   => wp_get_attachment_caption( $image_id ),
-						'caption' => $artist['name'],
-					);
-					$selected_urls[ $url ] = true;
-				}
-			}
-
-			foreach ( $artist['projects'] as $project ) {
-				if ( ! empty( $project['full'] ) ) {
-					$items[ $project['full'] ] = array(
-						'url'     => $project['full'],
-						'title'   => $project['title'],
-						'caption' => $artist['name'],
-					);
-				}
-			}
-		}
-		$automatic = array_slice( $items, 0, 12, true );
-		return array_merge( array_values( $selected ), array_values( array_diff_key( $automatic, $selected_urls ) ) );
+function handandvision_get_home_gallery_images() {
+	$service_id = handandvision_get_art_gallery_service_id();
+	if ( ! $service_id ) {
+		return array();
 	}
 
-	$front_page_id = $front_page_id ?: (int) get_option( 'page_on_front' ) ?: get_the_ID();
-	$out = array();
-
-	$manual = get_field( 'gallery_images', $front_page_id );
-	if ( ! empty( $manual ) ) {
-		foreach ( $manual as $img ) {
-			$url = is_array( $img ) ? ( $img['url'] ?? '' ) : '';
-			if ( $url ) {
-				$out[] = array(
-					'url'     => $url,
-					'title'   => is_array( $img ) ? ( $img['title'] ?? $img['alt'] ?? '' ) : '',
-					'caption' => is_array( $img ) ? ( $img['caption'] ?? '' ) : '',
-				);
-			}
+	$items = array();
+	foreach ( handandvision_get_service_artist_sections_meta( $service_id ) as $section ) {
+		$image_id = absint( $section['home_gallery_image_id'] ?? 0 );
+		if ( ! $image_id || ! wp_attachment_is_image( $image_id ) ) {
+			continue;
 		}
-		if ( ! empty( $out ) ) {
-			return $out;
+
+		$artist_id = absint( $section['artist_id'] ?? 0 );
+		$artist    = $artist_id ? get_post( $artist_id ) : null;
+		if ( ! $artist || 'artist' !== $artist->post_type || 'publish' !== $artist->post_status || $artist->post_password ) {
+			continue;
+		}
+
+		$artist_key = min( handandvision_get_artist_translation_ids( $artist_id ) );
+		if ( isset( $items[ $artist_key ] ) ) {
+			continue;
+		}
+
+		$url = wp_get_attachment_image_url( $image_id, 'full' );
+		if ( $url ) {
+			$items[ $artist_key ] = array(
+				'id'      => $image_id,
+				'url'     => $url,
+				'title'   => wp_get_attachment_caption( $image_id ),
+				'caption' => handandvision_strip_dashes_from_copy( get_the_title( $artist ) ),
+			);
 		}
 	}
 
-	$posts = get_posts( array(
-		'post_type'              => 'gallery_item',
-		'posts_per_page'         => 12,
-		'orderby'                => 'menu_order date',
-		'order'                  => 'ASC',
-		'post_status'            => 'publish',
-		'meta_key'               => '_thumbnail_id',
-		'no_found_rows'          => true,
-		'update_post_term_cache' => false,
-	) );
-
-	foreach ( $posts as $post_item ) {
-		$img_id = get_post_thumbnail_id( $post_item->ID );
-		$url = wp_get_attachment_image_url( $img_id, 'large' );
-		if ( ! $url ) continue;
-
-		$artist_raw = get_field( 'gallery_artist', $post_item->ID );
-		$artist_id = is_object( $artist_raw ) ? (int) $artist_raw->ID : (int) $artist_raw;
-		$caption = $artist_id ? get_the_title( $artist_id ) : ( get_field( 'gallery_caption', $post_item->ID ) ?: '' );
-		$out[] = array(
-			'id'      => $img_id,
-			'url'     => $url,
-			'title'   => get_the_title( $post_item->ID ),
-			'caption' => $caption,
-		);
-	}
-
-	return $out;
+	return array_values( $items );
 }
 
 function handandvision_normalize_gallery_grid_items( $acf_gallery, $placeholder_items = array() ) {

@@ -4004,6 +4004,11 @@ body.hv-hero-layout-page #primary > .hv-hero:first-child {
 
 /* Responsive ----------------------------------------------- */
 @media (max-width: 768px) {
+	.hv-homepage-editorial .hv-home-intro .hv-intro-statement {
+		text-align: center;
+		text-wrap: balance;
+	}
+
 	.hv-home-section-header__eyebrow,
 	.hv-home-intro__eyebrow {
 		font-size: 0.68rem;
