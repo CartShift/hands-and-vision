@@ -3795,8 +3795,7 @@ body.hv-hero-layout-page #primary > .hv-hero:first-child {
 
 .hv-homepage-editorial .hv-home-section-header--artists .hv-home-section-header__label::before,
 .hv-homepage-editorial .hv-home-section-header--artists .hv-home-section-header__label::after {
-	flex-basis: clamp(24px, 5vw, 52px);
-	width: clamp(24px, 5vw, 52px);
+	content: none;
 }
 
 .hv-homepage-editorial .hv-home-section-header.hv-home-section-header--dark .hv-headline-2,
