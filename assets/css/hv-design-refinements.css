@@ -2396,12 +2396,55 @@ body.hv-hero-layout-page #primary > .hv-hero:first-child {
 	}
 }
 
+@media (width < 1024px) {
+	.hv-artist-cinema-hero--portrait {
+		min-height: 0;
+		margin-block-start: 0;
+		background: linear-gradient(140deg, var(--hv-petrol), #182d3a);
+	}
+
+	.hv-artist-cinema-hero--portrait .hv-artist-cinema-hero__media {
+		position: relative;
+		inset: auto;
+		display: grid;
+		place-items: center;
+	}
+
+	.hv-artist-cinema-hero--portrait .hv-artist-cinema-hero__visual,
+	.hv-artist-cinema-hero--portrait:hover .hv-artist-cinema-hero__visual {
+		width: auto;
+		height: auto;
+		max-width: 100%;
+		max-height: 62vh;
+		max-height: 62svh;
+		object-fit: contain;
+		object-position: center;
+		transform: none;
+		transition: none;
+	}
+
+	.hv-artist-cinema-hero--portrait .hv-artist-cinema-hero__scrim {
+		display: none;
+	}
+
+	.hv-artist-cinema-hero--portrait .hv-artist-cinema-hero__inner {
+		min-height: 0;
+		gap: clamp(20px, 4vw, 32px);
+		padding-block: clamp(24px, 5vw, 40px);
+	}
+
+	.hv-artist-cinema-hero--portrait .hv-artist-cinema-hero__scroll {
+		position: static;
+		justify-self: center;
+	}
+}
+
 @media (max-width: 768px) {
-	.hv-artist-cinema-hero {
+	.hv-artist-cinema-hero:not(.hv-artist-cinema-hero--portrait) {
 		min-height: clamp(520px, 90vh, 720px);
 	}
 
-	.hv-artist-cinema-hero__inner {
+	.hv-artist-cinema-hero:not(.hv-artist-cinema-hero--portrait) .hv-artist-cinema-hero__inner {
 		min-height: clamp(520px, 90vh, 720px);
 	}
 

@@ -105,6 +105,9 @@ $social_label = array(
         $hero_modifier = ' hv-artist-cinema-hero--text';
     } else {
         $hero_modifier = ' hv-artist-cinema-hero--split';
+        if ( ! $video_url ) {
+            $hero_modifier .= ' hv-artist-cinema-hero--portrait';
+        }
     }
 	?>
 	<section class="hv-artist-cinema-hero<?php echo esc_attr( $hero_modifier ); ?>" aria-labelledby="hv-artist-cinema-name">
