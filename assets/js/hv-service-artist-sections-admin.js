@@ -190,8 +190,8 @@
 	$(document).on('click', '[data-hv-select-artist-cover]', function () {
 		var $cover = $(this).closest('[data-hv-artist-cover]');
 		var frame = wp.media({
-			title: 'בחירת תמונת כרטיס בעמוד האמן',
-			button: { text: 'בחרי תמונת כרטיס' },
+			title: $cover.attr('data-hv-picker-title'),
+			button: { text: $(this).text().trim() },
 			library: { type: 'image' },
 			multiple: false
 		});

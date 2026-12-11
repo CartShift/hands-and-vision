@@ -66,6 +66,7 @@ function handandvision_render_service_artist_sections_metabox( $post ) {
 
 	$sections   = handandvision_get_service_artist_sections_meta( $post->ID );
 	$categories = handandvision_get_service_work_categories( $post->ID, true );
+	$is_art_gallery = 'art-gallery' === $post->post_name;
 	$artists    = get_posts(
 		array(
 			'post_type'              => 'artist',
@@ -93,7 +94,7 @@ function handandvision_render_service_artist_sections_metabox( $post ) {
 		<div class="hv-service-admin__sections" data-hv-service-artist-sections>
 			<?php
 			foreach ( $sections as $index => $section ) {
-				handandvision_render_service_artist_section_row( (int) $index, $section, $artists, $categories );
+				handandvision_render_service_artist_section_row( (int) $index, $section, $artists, $categories, $is_art_gallery );
 			}
 			?>
 		</div>
@@ -103,7 +104,7 @@ function handandvision_render_service_artist_sections_metabox( $post ) {
 		</button>
 
 		<script type="text/template" id="hv-service-artist-section-template">
-			<?php handandvision_render_service_artist_section_row( '__index__', array(), $artists, $categories ); ?>
+			<?php handandvision_render_service_artist_section_row( '__index__', array(), $artists, $categories, $is_art_gallery ); ?>
 		</script>
 		<template id="hv-service-image-template">
 			<?php handandvision_render_service_artist_image_slot( 0, 0, $categories ); ?>
@@ -186,13 +187,11 @@ function handandvision_get_service_artist_sections_editor_defaults( $service_id 
  * @param array      $artists Artist posts.
  * @param array      $categories Optional category labels.
  */
-function handandvision_render_service_artist_section_row( $index, $section, $artists, $categories = array() ) {
+function handandvision_render_service_artist_section_row( $index, $section, $artists, $categories = array(), $is_art_gallery = false ) {
 	$artist_id   = isset( $section['artist_id'] ) ? (int) $section['artist_id'] : 0;
 	$artwork_ids = isset( $section['artwork_ids'] ) && is_array( $section['artwork_ids'] ) ? array_values( array_filter( array_map( 'absint', $section['artwork_ids'] ) ) ) : array();
 	$deeper_text = isset( $section['deeper_text'] ) ? (string) $section['deeper_text'] : '';
 	$artwork_categories = $section['artwork_categories'] ?? array();
-	$cover_id    = absint( $section['cover_id'] ?? 0 );
-	$cover_url   = $cover_id ? wp_get_attachment_image_url( $cover_id, 'medium' ) : '';
 	?>
 	<div class="hv-service-admin-section" data-hv-artist-section>
 		<div class="hv-service-admin-section__header">
@@ -221,15 +220,12 @@ function handandvision_render_service_artist_section_row( $index, $section, $art
 				<?php endforeach; ?>
 			</select>
 		</label>
-		<div class="hv-service-admin-field" data-hv-artist-cover>
-			<span>תמונת הכרטיס בעמוד האמן</span>
-			<input type="hidden" name="hv_service_artist_sections[<?php echo esc_attr( $index ); ?>][cover_id]" value="<?php echo esc_attr( $cover_id ); ?>" data-hv-artist-cover-id>
-			<img class="hv-service-admin-cover-preview" alt="" data-hv-artist-cover-preview <?php if ( $cover_url ) : ?>src="<?php echo esc_url( $cover_url ); ?>"<?php else : ?>hidden<?php endif; ?>>
-			<div>
-				<button type="button" class="button" data-hv-select-artist-cover>בחרי תמונת כרטיס</button>
-				<button type="button" class="button-link-delete" data-hv-remove-artist-cover <?php disabled( ! $cover_id ); ?>>אפסי לתמונת השירות</button>
-			</div>
-		</div>
+		<?php
+		handandvision_render_service_artist_cover_field( $index, 'cover_id', $section['cover_id'] ?? 0, 'תמונת הכרטיס בעמוד האמן', 'בחרי תמונת כרטיס', 'אפסי לתמונת השירות' );
+		if ( $is_art_gallery ) {
+			handandvision_render_service_artist_cover_field( $index, 'home_gallery_image_id', $section['home_gallery_image_id'] ?? 0, 'תמונה לקרוסלת גלריית האמנות בדף הבית', 'בחרי תמונה לדף הבית', 'הסירי את הבחירה' );
+		}
+		?>
 
 		<?php if ( $categories ) : ?>
 			<?php $counts = array_count_values( $artwork_categories ); ?>
@@ -272,6 +268,25 @@ function handandvision_render_service_artist_section_row( $index, $section, $art
 				placeholder="Go deeper"
 			>
 		</label>
+	</div>
+	<?php
+}
+
+/**
+ * Render a single-image picker in an artist section.
+ */
+function handandvision_render_service_artist_cover_field( $index, $name, $image_id, $label, $choose_label, $remove_label ) {
+	$image_id = absint( $image_id );
+	$url      = $image_id ? wp_get_attachment_image_url( $image_id, 'medium' ) : '';
+	?>
+	<div class="hv-service-admin-field" data-hv-artist-cover data-hv-picker-title="<?php echo esc_attr( $label ); ?>">
+		<span><?php echo esc_html( $label ); ?></span>
+		<input type="hidden" name="hv_service_artist_sections[<?php echo esc_attr( $index ); ?>][<?php echo esc_attr( $name ); ?>]" value="<?php echo esc_attr( $image_id ); ?>" data-hv-artist-cover-id>
+		<img class="hv-service-admin-cover-preview" alt="" data-hv-artist-cover-preview <?php if ( $url ) : ?>src="<?php echo esc_url( $url ); ?>"<?php else : ?>hidden<?php endif; ?>>
+		<div>
+			<button type="button" class="button" data-hv-select-artist-cover><?php echo esc_html( $choose_label ); ?></button>
+			<button type="button" class="button-link-delete" data-hv-remove-artist-cover <?php disabled( ! $image_id ); ?>><?php echo esc_html( $remove_label ); ?></button>
+		</div>
 	</div>
 	<?php
 }
@@ -351,6 +366,7 @@ function handandvision_save_service_artist_sections( $post_id ) {
 		: array();
 	$sections     = array();
 	$categories   = handandvision_get_service_work_categories( $post_id, true );
+	$is_art_gallery = 'art-gallery' === get_post_field( 'post_name', $post_id );
 
 	foreach ( $raw_sections as $raw_section ) {
 		if ( ! is_array( $raw_section ) ) {
@@ -376,6 +392,10 @@ function handandvision_save_service_artist_sections( $post_id ) {
 		$cover_id = absint( $raw_section['cover_id'] ?? 0 );
 		if ( $cover_id && wp_attachment_is_image( $cover_id ) ) {
 			$section['cover_id'] = $cover_id;
+		}
+		$home_image_id = absint( $raw_section['home_gallery_image_id'] ?? 0 );
+		if ( $is_art_gallery && $artist_id && $home_image_id && wp_attachment_is_image( $home_image_id ) ) {
+			$section['home_gallery_image_id'] = $home_image_id;
 		}
 		if ( $categories && isset( $raw_section['artwork_categories'] ) && is_string( $raw_section['artwork_categories'] ) ) {
 			$submitted = (array) json_decode( $raw_section['artwork_categories'], true );
